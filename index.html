@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wati Pre-Verified Numbers — Feature Proposal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #00A884;
+    --green-dark: #008a6d;
+    --green-light: #e6f7f4;
+    --navy: #1A2234;
+    --navy-mid: #2d3a55;
+    --slate: #4A5568;
+    --text: #1a202c;
+    --muted: #718096;
+    --border: #e2e8f0;
+    --bg: #f8fafc;
+    --white: #ffffff;
+    --red: #e53e3e;
+    --orange: #dd6b20;
+    --yellow: #d69e2e;
+    --blue: #3182ce;
+    --purple: #805ad5;
+  }
+
+  html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Inter', sans-serif; background: #0f0f0f; }
+
+  /* ── DECK WRAPPER ── */
+  #deck { width: 100vw; height: 100vh; position: relative; }
+
+  .slide {
+    display: none;
+    width: 100%; height: 100%;
+    position: absolute; top: 0; left: 0;
+    overflow: hidden;
+  }
+  .slide.active { display: flex; }
+
+  /* ── NAV ── */
+  #nav {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(255,255,255,0.12); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 40px; padding: 8px 16px;
+    z-index: 100;
+  }
+  .nav-btn {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: rgba(255,255,255,0.15); border: none; cursor: pointer;
+    color: #fff; font-size: 14px; display: flex; align-items: center; justify-content: center;
+    transition: background .2s;
+  }
+  .nav-btn:hover { background: var(--green); }
+  .nav-dots { display: flex; gap: 6px; align-items: center; }
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: rgba(255,255,255,0.3); cursor: pointer; transition: all .2s;
+  }
+  .dot.active { background: var(--green); width: 20px; border-radius: 4px; }
+  #slide-counter { color: rgba(255,255,255,0.6); font-size: 12px; font-weight: 500; min-width: 32px; text-align: center; }
+
+  /* ── SLIDE 1: TITLE ── */
+  #s1 {
+    background: linear-gradient(135deg, var(--navy) 0%, #0d1a2e 60%, #00362a 100%);
+    flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    padding: 60px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(0,168,132,.2); border: 1px solid rgba(0,168,132,.4);
+    color: #4dd9bf; border-radius: 40px; padding: 6px 16px;
+    font-size: 13px; font-weight: 500; margin-bottom: 32px; letter-spacing: .5px;
+  }
+  .badge .dot-pulse {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--green);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+  #s1 h1 { font-size: 56px; font-weight: 800; color: #fff; line-height: 1.1; margin-bottom: 16px; }
+  #s1 h1 span { color: var(--green); }
+  #s1 .subtitle { font-size: 20px; color: rgba(255,255,255,.65); max-width: 540px; line-height: 1.5; margin-bottom: 48px; }
+  .meta-row { display: flex; gap: 32px; }
+  .meta-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .meta-item .label { font-size: 12px; color: rgba(255,255,255,.4); text-transform: uppercase; letter-spacing: 1px; }
+  .meta-item .value { font-size: 15px; color: rgba(255,255,255,.8); font-weight: 500; }
+  .divider-v { width: 1px; background: rgba(255,255,255,.15); }
+
+  /* ── SLIDE 2: PROBLEM ── */
+  #s2 {
+    background: var(--white);
+    flex-direction: column; padding: 56px 72px;
+  }
+  .slide-header { margin-bottom: 40px; }
+  .slide-tag { font-size: 12px; font-weight: 600; color: var(--green); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; }
+  .slide-title { font-size: 36px; font-weight: 800; color: var(--text); line-height: 1.15; }
+  .slide-title span { color: var(--green); }
+
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 36px; }
+  .stat-card {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 12px; padding: 24px;
+  }
+  .stat-card .big { font-size: 48px; font-weight: 800; line-height: 1; margin-bottom: 4px; }
+  .stat-card .big.green { color: var(--green); }
+  .stat-card .big.red { color: var(--red); }
+  .stat-card .big.navy { color: var(--navy); }
+  .stat-card .label { font-size: 14px; color: var(--muted); line-height: 1.4; }
+  .stat-card .sub { font-size: 12px; color: var(--muted); margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+
+  .funnel-wrap { display: flex; align-items: center; gap: 0; flex: 1; }
+  .funnel-step {
+    flex: 1; text-align: center; position: relative;
+  }
+  .funnel-step .bar {
+    height: 80px; border-radius: 8px 8px 0 0; margin: 0 8px;
+    display: flex; align-items: flex-end; justify-content: center;
+    padding-bottom: 10px;
+    font-weight: 700; font-size: 18px; color: white;
+  }
+  .funnel-step .bar-label { font-size: 12px; color: var(--muted); margin-top: 8px; text-align: center; padding: 0 4px; line-height: 1.3; }
+  .funnel-step .drop { font-size: 11px; color: var(--red); font-weight: 600; margin-top: 4px; }
+  .arrow-right {
+    font-size: 20px; color: var(--border); margin-top: -30px;
+  }
+
+  /* ── SLIDE 3: WHY IT MATTERS ── */
+  #s3 { background: var(--bg); flex-direction: column; padding: 56px 72px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; flex: 1; }
+  .panel {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px;
+  }
+  .panel h3 { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 16px; }
+  .revenue-math { display: flex; flex-direction: column; gap: 12px; }
+  .math-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-radius: 8px; background: var(--bg); font-size: 14px; }
+  .math-row .ml { color: var(--muted); }
+  .math-row .mr { font-weight: 600; color: var(--text); }
+  .math-row.total { background: var(--green); }
+  .math-row.total .ml, .math-row.total .mr { color: #fff; font-weight: 700; }
+  .barrier-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .barrier-list li { display: flex; gap: 12px; align-items: flex-start; }
+  .barrier-list .icon { width: 32px; height: 32px; border-radius: 8px; background: #fee2e2; color: var(--red); font-size: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .barrier-list .icon.yellow { background: #fef3c7; color: var(--yellow); }
+  .barrier-list .icon.blue { background: #dbeafe; color: var(--blue); }
+  .barrier-list .text strong { display: block; font-size: 14px; font-weight: 600; color: var(--text); }
+  .barrier-list .text span { font-size: 13px; color: var(--muted); }
+  .solution-box {
+    margin-top: auto; padding: 16px 20px; background: var(--green-light);
+    border: 1px solid var(--green); border-radius: 12px;
+    font-size: 14px; color: var(--green-dark); font-weight: 500; margin-top: 20px;
+  }
+  .solution-box strong { display: block; font-size: 15px; font-weight: 700; margin-bottom: 4px; color: var(--green-dark); }
+
+  /* ── SLIDE 4: SOLUTION ── */
+  #s4 {
+    background: linear-gradient(160deg, var(--navy) 0%, #1a2e28 100%);
+    flex-direction: column; padding: 56px 72px;
+  }
+  #s4 .slide-tag { color: #4dd9bf; }
+  #s4 .slide-title { color: #fff; }
+  .option-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 32px 0 24px; }
+  .option-card {
+    background: rgba(255,255,255,.06); border: 1.5px solid rgba(255,255,255,.12);
+    border-radius: 16px; padding: 24px 20px; text-align: center;
+    transition: all .2s;
+  }
+  .option-card.highlight {
+    background: rgba(0,168,132,.15); border-color: var(--green);
+  }
+  .option-card .card-icon { font-size: 32px; margin-bottom: 12px; }
+  .option-card h4 { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+  .option-card p { font-size: 13px; color: rgba(255,255,255,.55); line-height: 1.5; }
+  .option-card .tag { display: inline-block; margin-top: 12px; background: var(--green); color: #fff; border-radius: 20px; padding: 3px 12px; font-size: 11px; font-weight: 600; }
+  .option-card .tag.grey { background: rgba(255,255,255,.15); }
+  .benefit-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .benefit { display: flex; align-items: center; gap: 10px; padding: 14px 16px; background: rgba(255,255,255,.06); border-radius: 10px; }
+  .benefit .icon { font-size: 20px; }
+  .benefit .text { font-size: 13px; color: rgba(255,255,255,.75); line-height: 1.3; font-weight: 500; }
+
+  /* ── SLIDE 5: END-TO-END FLOW ── */
+  #s5 { background: var(--white); }
+  .flow-container { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .flow-row { display: flex; align-items: center; gap: 0; margin-bottom: 0; }
+  .flow-node {
+    flex-shrink: 0; width: 130px; background: var(--bg);
+    border: 1.5px solid var(--border); border-radius: 12px; padding: 14px 12px;
+    text-align: center;
+  }
+  .flow-node .n-icon { font-size: 20px; margin-bottom: 6px; }
+  .flow-node .n-label { font-size: 12px; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .flow-node .n-sub { font-size: 10px; color: var(--muted); margin-top: 4px; }
+  .flow-node.green { background: var(--green-light); border-color: var(--green); }
+  .flow-node.navy { background: var(--navy); border-color: var(--navy); }
+  .flow-node.navy .n-label { color: #fff; }
+  .flow-node.navy .n-sub { color: rgba(255,255,255,.6); }
+  .flow-node.orange { background: #fff7ed; border-color: #fb923c; }
+  .flow-node.pending { background: #fffbeb; border-color: var(--yellow); }
+  .flow-arrow { flex: 1; height: 2px; background: var(--border); position: relative; min-width: 20px; }
+  .flow-arrow::after { content: '▶'; position: absolute; right: -6px; top: -8px; font-size: 12px; color: var(--border); }
+  .flow-arrow.green { background: var(--green); }
+  .flow-arrow.green::after { color: var(--green); }
+  .flow-arrow-label { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--muted); white-space: nowrap; font-weight: 500; }
+
+  .flow-section-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; margin-top: 20px; }
+  .flow-divider { border: none; border-top: 1px dashed var(--border); margin: 20px 0 16px; }
+
+  /* ── SLIDE 6: KEY APIs ── */
+  #s6 { background: var(--bg); flex-direction: column; padding: 56px 72px; overflow-y: auto; padding-bottom: 80px; }
+  .api-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; flex: 1; }
+  .api-panel {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px; overflow: hidden;
+  }
+  .api-panel h4 { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .api-panel .api-desc { font-size: 12px; color: var(--muted); margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .api-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .api-table th { text-align: left; font-weight: 600; color: var(--muted); padding: 5px 8px; border-bottom: 1px solid var(--border); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+  .api-table td { padding: 7px 8px; color: var(--slate); border-bottom: 1px solid #f1f5f9; vertical-align: top; line-height: 1.4; }
+  .api-table tr:last-child td { border-bottom: none; }
+  .code { font-family: 'Courier New', monospace; font-size: 11px; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; color: #1e293b; display: inline-block; }
+  .method { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; display: inline-block; }
+  .method.post { background: #dcfce7; color: #15803d; }
+  .method.get { background: #dbeafe; color: #1d4ed8; }
+
+  /* ── SLIDES 7 & 8: FAILURE SCENARIOS ── */
+  #s7, #s8 { background: var(--white); flex-direction: column; padding: 48px 60px; overflow-y: auto; padding-bottom: 80px; }
+  .scenario-table { width: 100%; border-collapse: collapse; font-size: 12.5px; flex: 1; }
+  .scenario-table th {
+    text-align: left; padding: 10px 12px; background: var(--navy);
+    color: rgba(255,255,255,.8); font-weight: 600; font-size: 11px;
+    text-transform: uppercase; letter-spacing: .5px;
+  }
+  .scenario-table th:first-child { border-radius: 8px 0 0 8px; }
+  .scenario-table th:last-child { border-radius: 0 8px 8px 0; }
+  .scenario-table td { padding: 9px 12px; color: var(--slate); border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.4; }
+  .scenario-table tr:last-child td { border-bottom: none; }
+  .scenario-table tr:hover td { background: var(--bg); }
+  .priority {
+    display: inline-block; font-size: 10px; font-weight: 700;
+    padding: 2px 8px; border-radius: 20px; letter-spacing: .3px;
+  }
+  .p0 { background: #fee2e2; color: var(--red); }
+  .p1 { background: #fef3c7; color: #92400e; }
+  .p2 { background: #e0e7ff; color: #3730a3; }
+  .scenario-id { font-weight: 700; color: var(--text); }
+
+  /* ── SLIDE 9: MOCK SCREENS ── */
+  #s9 { background: var(--navy); flex-direction: column; padding: 48px 60px; }
+  #s9 .slide-tag { color: #4dd9bf; }
+  #s9 .slide-title { color: #fff; }
+  .screens-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; flex: 1; margin-top: 24px; overflow: hidden; }
+  .screen-thumb {
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+    border-radius: 10px; overflow: hidden; cursor: pointer;
+    transition: all .2s; display: flex; flex-direction: column;
+  }
+  .screen-thumb:hover { border-color: var(--green); transform: translateY(-2px); }
+  .screen-preview {
+    height: 100px; background: #f8fafc; overflow: hidden; position: relative;
+    display: flex; align-items: flex-start; justify-content: center; padding-top: 6px;
+  }
+  /* Mini screen renderings */
+  .mini-screen { width: 90%; font-size: 3.5px; line-height: 1.4; font-family: 'Inter', sans-serif; }
+  .mini-topbar { height: 8px; background: var(--navy); border-radius: 2px 2px 0 0; margin: -6px -5% 3px; }
+  .mini-card { background: #fff; border: .5px solid #e2e8f0; border-radius: 2px; padding: 3px 4px; margin-bottom: 2px; }
+  .mini-btn { height: 5px; background: var(--green); border-radius: 1.5px; margin-top: 2px; }
+  .mini-btn.sm { height: 4px; width: 40%; }
+  .mini-row { display: flex; gap: 1.5px; margin-bottom: 1px; }
+  .mini-cell { flex: 1; height: 4px; background: #f1f5f9; border-radius: .5px; }
+  .mini-cell.dark { background: #e2e8f0; }
+  .mini-green { background: var(--green); color: #fff; }
+  .mini-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+  .screen-info { padding: 8px 10px; }
+  .screen-num { font-size: 9px; color: rgba(255,255,255,.4); font-weight: 600; margin-bottom: 2px; }
+  .screen-name { font-size: 11px; color: rgba(255,255,255,.85); font-weight: 600; line-height: 1.3; }
+  .view-proto {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 14px;
+    background: var(--green); color: #fff; padding: 10px 20px; border-radius: 8px;
+    font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer;
+    border: none; transition: background .2s;
+  }
+  .view-proto:hover { background: var(--green-dark); }
+
+  /* ── SLIDE 10: METRICS ── */
+  #s10 { background: var(--bg); flex-direction: column; padding: 56px 72px; overflow-y: auto; padding-bottom: 80px; }
+  .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; flex: 1; }
+  .metric-panel { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+  .metric-panel h4 { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+  .metric-panel h4 .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .metric-panel .panel-desc { font-size: 12px; color: var(--muted); margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .metric-row { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid #f8fafc; }
+  .metric-row:last-child { border-bottom: none; }
+  .metric-row .mname { flex: 1.3; font-size: 12.5px; font-weight: 600; color: var(--text); }
+  .metric-row .mdef { flex: 2.7; font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+  /* ── SLIDE 11: NEXT STEPS ── */
+  #s11 {
+    background: linear-gradient(135deg, var(--navy) 0%, #0d1a2e 100%);
+    flex-direction: column; padding: 56px 72px; overflow-y: auto; padding-bottom: 80px;
+  }
+  #s11 .slide-tag { color: #4dd9bf; }
+  #s11 .slide-title { color: #fff; }
+  .next-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; flex: 1; margin-top: 32px; }
+  .next-panel { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 22px; }
+  .next-panel h4 { font-size: 14px; font-weight: 700; color: rgba(255,255,255,.9); margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.1); }
+  .step-item { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
+  .step-num { width: 24px; height: 24px; border-radius: 50%; background: var(--green); color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .step-text strong { display: block; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.85); margin-bottom: 2px; }
+  .step-text span { font-size: 12px; color: rgba(255,255,255,.45); }
+  .oq-item { margin-bottom: 12px; padding: 10px 12px; background: rgba(255,255,255,.04); border-radius: 8px; border-left: 3px solid rgba(255,168,0,.5); }
+  .oq-item strong { display: block; font-size: 13px; color: rgba(255,255,255,.8); margin-bottom: 3px; }
+  .oq-item span { font-size: 12px; color: rgba(255,255,255,.4); }
+  .oq-item .owner { display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 600; padding: 2px 8px; background: rgba(255,255,255,.1); border-radius: 20px; color: rgba(255,255,255,.6); }
+
+  /* PRINT */
+  @media print {
+    body { overflow: visible; background: #fff; }
+    #deck { height: auto; overflow: visible; }
+    .slide { display: flex !important; position: relative; page-break-after: always; height: 100vh; }
+    #nav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="deck">
+
+  <!-- ═══════════════════════════════════════════════
+       SLIDE 1 — TITLE
+  ═══════════════════════════════════════════════ -->
+  <div class="slide active" id="s1">
+    <div class="badge"><span class="dot-pulse"></span> Product Feature Brief — May 2026</div>
+    <h1>Wati <span>Pre-Verified</span><br>Phone Numbers</h1>
+    <p class="subtitle">Removing the #1 blocker in WhatsApp Business onboarding — the phone number problem</p>
+    <div class="meta-row">
+      <div class="meta-item"><span class="label">Product</span><span class="value">Onboarding &amp; Growth</span></div>
+      <div class="divider-v"></div>
+      <div class="meta-item"><span class="label">Status</span><span class="value">Ready for Review</span></div>
+      <div class="divider-v"></div>
+      <div class="meta-item"><span class="label">Deliverables</span><span class="value">Requirements · Prototype · Tracking</span></div>
+      <div class="divider-v"></div>
+      <div class="meta-item"><span class="label">API</span><span class="value">Meta Graph API v20.0</span></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SLIDE 2 — THE PROBLEM
+  ═══════════════════════════════════════════════ -->
+  <div class="slide" id="s2" style="overflow-y:auto; padding-bottom:80px;">
+    <div class="slide-header">
+      <div class="slide-tag">The Problem</div>
+      <h2 class="slide-title">60% of signups never connect a number — <span>and never pay</span></h2>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="big navy">4,000</div>
+        <div class="label">Monthly business email signups</div>
+        <div class="sub">Total addressable cohort — users who registered with a business email</div>
+      </div>
+      <div class="stat-card">
+        <div class="big red">2,400</div>
+        <div class="label">Never connect a number — the stuck cohort (60%)</div>
+        <div class="sub">Hit the number connection step and drop off; no revenue generated</div>
+      </div>
+      <div class="stat-card">
+        <div class="big green">640</div>
+        <div class="label">Pay today — 1,600 connect × 40% paid conversion</div>
+        <div class="sub">Only 40% of signups connect a number; of those, 40% become paying customers</div>
+      </div>
+    </div>
+
+    <!-- Two-track funnel (corrected) -->
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:16px;">
+      <div style="font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:1px;">Onboarding Funnel — Current State</div>
+
+      <div style="display:flex; align-items:center; gap:16px;">
+        <!-- Start node -->
+        <div style="background:var(--navy); border-radius:14px; padding:18px 22px; color:#fff; text-align:center; flex-shrink:0; min-width:120px;">
+          <div style="font-size:36px; font-weight:800; line-height:1;">4,000</div>
+          <div style="font-size:11px; color:rgba(255,255,255,.55); margin-top:4px;">Monthly signups</div>
+        </div>
+
+        <!-- Split tracks -->
+        <div style="flex:1; display:flex; flex-direction:column; gap:10px;">
+          <!-- Green track: connectors -->
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div style="flex:1; display:flex; flex-direction:column; gap:3px;">
+              <div style="font-size:11px; color:var(--green); font-weight:600; padding:2px 8px; background:var(--green-light); border-radius:20px; display:inline-block; width:fit-content;">40% connect a number → 1,600 users</div>
+              <div style="height:2px; background:var(--green); border-radius:2px;"></div>
+            </div>
+            <div style="font-size:16px; color:var(--green);">→</div>
+            <div style="background:var(--green-light); border:1.5px solid var(--green); border-radius:12px; padding:12px 20px; text-align:center; flex-shrink:0; min-width:120px;">
+              <div style="font-size:28px; font-weight:800; color:var(--green); line-height:1;">640</div>
+              <div style="font-size:11px; color:var(--green-dark); margin-top:3px;">Pay today (40%)</div>
+            </div>
+          </div>
+
+          <!-- Red track: stuck -->
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div style="flex:1; display:flex; flex-direction:column; gap:3px;">
+              <div style="font-size:11px; color:#ef4444; font-weight:600; padding:2px 8px; background:#fee2e2; border-radius:20px; display:inline-block; width:fit-content;">60% never connect → 2,400 users ← fix this</div>
+              <div style="height:2px; background:#fca5a5; border-radius:2px; border-top: 2px dashed #fca5a5;"></div>
+            </div>
+            <div style="font-size:16px; color:#fca5a5;">→</div>
+            <div style="background:#fee2e2; border:1.5px dashed #ef4444; border-radius:12px; padding:12px 20px; text-align:center; flex-shrink:0; min-width:120px;">
+              <div style="font-size:28px; font-weight:800; color:#ef4444; line-height:1;">₹0</div>
+              <div style="font-size:11px; color:#ef4444; margin-top:3px;">No revenue today</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Opportunity callout -->
+      <div style="background:var(--green-light); border:1.5px solid var(--green); border-radius:14px; padding:18px 22px; display:flex; align-items:center; gap:16px;">
+        <span style="font-size:28px; flex-shrink:0;">✨</span>
+        <div style="flex:1;">
+          <div style="font-size:14px; font-weight:700; color:var(--green-dark); margin-bottom:4px;">Pre-Verified Numbers — turn the 2,400 stuck users into revenue</div>
+          <div style="font-size:12.5px; color:var(--slate);">If <strong>30%</strong> of stuck users convert to paid: <strong style="color:var(--green);">+720 new paying customers/month</strong> &nbsp;|&nbsp; If <strong>10%</strong> convert: <strong style="color:var(--green);">+240 new paying customers/month</strong></div>
+        </div>
+        <div style="display:flex; gap:12px; flex-shrink:0;">
+          <div style="padding:12px 20px; background:#fff; border-radius:10px; border:1.5px solid var(--green); text-align:center;">
+            <div style="font-size:26px; font-weight:800; color:var(--green); line-height:1;">+720</div>
+            <div style="font-size:10px; color:var(--muted); margin-top:3px;">Optimistic (30%)</div>
+          </div>
+          <div style="padding:12px 20px; background:#fff; border-radius:10px; border:1.5px solid var(--green); text-align:center; opacity:.75;">
+            <div style="font-size:26px; font-weight:800; color:var(--green); line-height:1;">+240</div>
+            <div style="font-size:10px; color:var(--muted); margin-top:3px;">Conservative (10%)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SLIDE 3 — WHY IT MATTERS
+  ═══════════════════════════════════════════════ -->
+  <div class="slide" id="s3" style="overflow-y:auto; padding-bottom:80px;">
+    <div class="slide-header">
+      <div class="slide-tag">Why It Matters</div>
+      <h2 class="slide-title">Revenue opportunity + <span>4 strategic benefits</span></h2>
+    </div>
+    <div class="two-col" style="flex:1;">
+
+      <!-- Revenue Math panel (corrected) -->
+      <div class="panel">
+        <h3>Revenue Opportunity — 2 Scenarios</h3>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:14px;">Base: 2,400 users/month stuck at the number step</div>
+        <div style="display:flex; gap:10px; margin-bottom:12px;">
+          <!-- Optimistic -->
+          <div style="flex:1; background:var(--green-light); border:1.5px solid var(--green); border-radius:12px; padding:14px;">
+            <div style="font-size:11px; font-weight:700; color:var(--green); text-transform:uppercase; letter-spacing:.5px; margin-bottom:10px;">Optimistic — 30% convert</div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-size:12.5px;"><span style="color:var(--muted);">New paying / month</span><span style="font-weight:700; color:var(--text);">720</span></div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-size:12.5px;"><span style="color:var(--muted);">Avg plan MRR</span><span style="font-weight:600;">× ₹3,000</span></div>
+            <div style="border-top:1px solid var(--green); margin:8px 0; opacity:.4;"></div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-size:13px;"><span style="color:var(--green-dark); font-weight:700;">Incremental MRR</span><span style="font-weight:800; color:var(--green); font-size:15px;">₹21.6L/mo</span></div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; opacity:.8;"><span style="color:var(--muted);">+ Number rental (720 × ₹175)</span><span style="font-weight:600; color:var(--green);">₹1.26L/mo</span></div>
+          </div>
+          <!-- Conservative -->
+          <div style="flex:1; background:var(--bg); border:1.5px solid var(--border); border-radius:12px; padding:14px;">
+            <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-bottom:10px;">Conservative — 10% convert</div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-size:12.5px;"><span style="color:var(--muted);">New paying / month</span><span style="font-weight:700; color:var(--text);">240</span></div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-size:12.5px;"><span style="color:var(--muted);">Avg plan MRR</span><span style="font-weight:600;">× ₹3,000</span></div>
+            <div style="border-top:1px solid var(--border); margin:8px 0;"></div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-size:13px;"><span style="color:var(--slate); font-weight:700;">Incremental MRR</span><span style="font-weight:800; color:var(--slate); font-size:15px;">₹7.2L/mo</span></div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; opacity:.8;"><span style="color:var(--muted);">+ Number rental (240 × ₹175)</span><span style="font-weight:600; color:var(--slate);">₹0.42L/mo</span></div>
+          </div>
+        </div>
+        <div style="font-size:11px; color:var(--muted); padding:10px; background:var(--bg); border-radius:8px; line-height:1.5;">
+          <strong>Assumption:</strong> 2,400 stuck users/month · ₹3,000 avg starter plan MRR · ₹175 avg number rental/mo (mix of Standard ₹150 + Popular ₹175 + Premium ₹250)
+        </div>
+      </div>
+
+      <!-- 4 Strategic Benefits -->
+      <div class="panel" style="display:flex; flex-direction:column;">
+        <h3>4 Strategic Benefits</h3>
+        <div style="display:flex; flex-direction:column; gap:12px; flex:1; margin-top:10px;">
+
+          <div style="display:flex; gap:12px; align-items:flex-start; padding:12px 14px; background:var(--green-light); border-radius:10px; border-left:3px solid var(--green);">
+            <span style="font-size:22px; flex-shrink:0; line-height:1; margin-top:1px;">📈</span>
+            <div>
+              <div style="font-size:13px; font-weight:700; color:var(--text); margin-bottom:3px;">Higher phone number connection rate</div>
+              <div style="font-size:12px; color:var(--slate); line-height:1.5;">Eliminates the #1 onboarding blocker — users no longer need to own, source, or deregister a number to get started on Wati</div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:12px; align-items:flex-start; padding:12px 14px; background:#dbeafe; border-radius:10px; border-left:3px solid var(--blue);">
+            <span style="font-size:22px; flex-shrink:0; line-height:1; margin-top:1px;">💰</span>
+            <div>
+              <div style="font-size:13px; font-weight:700; color:var(--text); margin-bottom:3px;">Higher paid conversion rate + incremental MRR</div>
+              <div style="font-size:12px; color:var(--slate); line-height:1.5;">Users who connect a number convert at 40% paid. Pre-verified numbers unlocks this conversion pathway for 2,400 more users/month — ₹7–22L incremental MRR</div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:12px; align-items:flex-start; padding:12px 14px; background:#f3e8ff; border-radius:10px; border-left:3px solid var(--purple);">
+            <span style="font-size:22px; flex-shrink:0; line-height:1; margin-top:1px;">🔒</span>
+            <div>
+              <div style="font-size:13px; font-weight:700; color:var(--text); margin-bottom:3px;">Increased switching costs → better retention</div>
+              <div style="font-size:12px; color:var(--slate); line-height:1.5;">A Wati-assigned number ties the customer to the platform. Migrating to a competitor means losing their WhatsApp business number — a powerful structural lock-in</div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:12px; align-items:flex-start; padding:12px 14px; background:#fef3c7; border-radius:10px; border-left:3px solid var(--yellow);">
+            <span style="font-size:22px; flex-shrink:0; line-height:1; margin-top:1px;">📲</span>
+            <div>
+              <div style="font-size:13px; font-weight:700; color:var(--text); margin-bottom:3px;">New direct revenue stream from number rentals</div>
+              <div style="font-size:12px; color:var(--slate); line-height:1.5;">₹150–250/number/month rental creates a recurring revenue line independent of plan upgrades — scales with the active number base</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SLIDE 4 — PROPOSED SOLUTION
+  ═══════════════════════════════════════════════ -->
+  <div class="slide" id="s4">
+    <div class="slide-header">
+      <div class="slide-tag">Proposed Solution</div>
+      <h2 class="slide-title" style="color:#fff;">Add "Purchase a Wati Number" as a <span style="color:var(--green);">third onboarding path</span></h2>
+    </div>
+    <div class="option-cards">
+      <div class="option-card">
+        <div class="card-icon">📱</div>
+        <h4>Use Existing Number</h4>
+        <p>Connect a number you already own. Requires deregistration from personal WhatsApp first.</p>
+        <span class="tag grey">Existing path</span>
+      </div>
+      <div class="option-card">
+        <div class="card-icon">🧪</div>
+        <h4>Use Meta Test Number</h4>
+        <p>Sandbox number provided by Meta. Limited to 5 contacts — good for testing, not production.</p>
+        <span class="tag grey">Existing path</span>
+      </div>
+      <div class="option-card highlight">
+        <div class="card-icon">✨</div>
+        <h4>Purchase a Wati Number</h4>
+        <p>Pick a pre-verified WhatsApp-ready number from Wati's pool. Live in 60–120 min. From ₹150/mo.</p>
+        <span class="tag">NEW — this proposal</span>
+      </div>
+    </div>
+    <div class="benefit-row">
+      <div class="benefit"><span class="icon">⚡</span><span class="text">No SIM card or carrier needed</span></div>
+      <div class="benefit"><span class="icon">✅</span><span class="text">Pre-verified with Meta — skip OTP</span></div>
+      <div class="benefit"><span class="icon">🔒</span><span class="text">Never previously used on WhatsApp</span></div>
+      <div class="benefit"><span class="icon">🌍</span><span class="text">Multiple countries at launch (IN, US, UK, AE)</span></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SLIDE 5 — END-TO-END FLOW
+  ═══════════════════════════════════════════════ -->
+  <div class="slide" id="s5">
+    <div style="width:100%; height:100%; overflow-y:auto; padding:44px 64px 80px; box-sizing:border-box;">
+
+      <div style="margin-bottom:18px;">
+        <div class="slide-tag">End-to-End Flow</div>
+        <h2 class="slide-title">From pool setup to first message — <span>the complete number journey</span></h2>
+      </div>
+
+      <!-- ── PHASE 1: WATI OPS ── -->
+      <div style="font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#16a34a; margin-bottom:8px; display:flex; align-items:center; gap:10px;">
+        <span style="background:#16a34a; color:#fff; padding:2px 12px; border-radius:10px; font-size:9px;">Phase 1</span>
+        Wati Ops — Number Pool Setup &nbsp;<span style="font-weight:400; color:var(--muted); font-style:italic;">(done before launch &amp; maintained ongoing)</span>
+      </div>
+      <div style="display:flex; align-items:stretch; background:#f0fdf4; border:1.5px solid #86efac; border-radius:12px; padding:14px 18px; gap:0; flex-wrap:nowrap;">
+
+        <div style="flex:1; text-align:center; padding:0 10px; border-right:1px dashed #86efac;">
+          <div style="font-size:20px; margin-bottom:4px;">📦</div>
+          <div style="font-size:11px; font-weight:700; color:var(--navy);">1. Procure</div>
+          <div style="font-size:9px; color:var(--slate); margin-top:2px;">Buy numbers from telephony provider</div>
+        </div>
+
+        <div style="display:flex; align-items:center; padding:0 6px; color:#86efac; font-size:22px;">›</div>
+
+        <div style="flex:1; text-align:center; padding:0 10px; border-right:1px dashed #86efac;">
+          <div style="font-size:20px; margin-bottom:4px;">➕</div>
+          <div style="font-size:11px; font-weight:700; color:var(--navy);">2. Register</div>
+          <div style="font-size:9px; color:var(--slate); font-family:monospace; margin-top:2px;">POST /add_phone_numbers</div>
+          <div style="font-size:8px; margin-top:4px; padding:1px 8px; background:#dcfce7; border-radius:8px; color:#15803d; display:inline-block; font-weight:700;">UNVERIFIED</div>
+        </div>
+
+        <div style="display:flex; align-items:center; padding:0 6px; color:#86efac; font-size:22px;">›</div>
+
+        <div style="flex:1; text-align:center; padding:0 10px; border-right:1px dashed #86efac;">
+          <div style="font-size:20px; margin-bottom:4px;">📲</div>
+          <div style="font-size:11px; font-weight:700; color:var(--navy);">3. Request OTP</div>
+          <div style="font-size:9px; color:var(--slate); font-family:monospace; margin-top:2px;">POST /request_code</div>
+          <div style="font-size:8px; margin-top:4px; padding:1px 8px; background:#fef9c3; border-radius:8px; color:#854d0e; display:inline-block; font-weight:700;">VERIFICATION_PENDING</div>
+        </div>
+
+        <div style="display:flex; align-items:center; padding:0 6px; color:#86efac; font-size:22px;">›</div>
+
+        <div style="flex:1; text-align:center; padding:0 10px; border-right:1px dashed #86efac;">
+          <div style="font-size:20px; margin-bottom:4px;">✅</div>
+          <div style="font-size:11px; font-weight:700; color:var(--navy);">4. Verify OTP</div>
+          <div style="font-size:9px; color:var(--slate); font-family:monospace; margin-top:2px;">POST /verify_code</div>
+          <div style="font-size:8px; margin-top:4px; padding:1px 8px; background:#dbeafe; border-radius:8px; color:#1d4ed8; display:inline-block; font-weight:700;">VERIFIED</div>
+        </div>
+
+        <div style="display:flex; align-items:center; padding:0 6px; color:#86efac; font-size:22px;">›</div>
+
+        <div style="flex:1; text-align:center; padding:0 10px;">
+          <div style="font-size:20px; margin-bottom:4px;">🔍</div>
+          <div style="font-size:11px; font-weight:700; color:var(--navy);">5. Health Check</div>
+          <div style="font-size:9px; color:var(--slate); margin-top:2px;">Quality GREEN · expiry &gt;7 days</div>
+          <div style="font-size:8px; margin-top:4px; padding:1px 8px; background:var(--green); border-radius:8px; color:#fff; display:inline-block; font-weight:700;">AVAILABLE ✓</div>
+        </div>
+
+      </div>
+
+      <!-- Bridge -->
+      <div style="display:flex; flex-direction:column; align-items:center; margin:10px 0 8px;">
+        <div style="width:2px; height:14px; background:var(--green);"></div>
+        <div style="background:var(--green); color:#fff; border-radius:20px; padding:5px 22px; font-size:11px; font-weight:700; display:flex; align-items:center; gap:8px; margin:2px 0;">
+          <span>🏦</span> Pre-verified number pool — AVAILABLE numbers visible to customers
+        </div>
+        <div style="width:2px; height:14px; background:var(--green);"></div>
+      </div>
+
+      <!-- ── PHASE 2: CUSTOMER + BACKEND ── -->
+      <div style="font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--navy); margin-bottom:8px; display:flex; align-items:center; gap:10px;">
+        <span style="background:var(--navy); color:#fff; padding:2px 12px; border-radius:10px; font-size:9px;">Phase 2</span>
+        Customer Purchase &amp; System Activation
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0; border:1.5px solid var(--border); border-radius:12px; overflow:hidden; font-size:11px;">
+
+        <div style="background:var(--navy); padding:8px 16px; font-size:10px; font-weight:700; color:rgba(255,255,255,.7); text-transform:uppercase; letter-spacing:.8px; border-right:1px solid rgba(255,255,255,.1);">Customer — what they see &amp; do</div>
+        <div style="background:var(--navy); padding:8px 16px; font-size:10px; font-weight:700; color:rgba(255,255,255,.7); text-transform:uppercase; letter-spacing:.8px;">Backend / System — invisible to customer</div>
+
+        <div style="padding:10px 16px; border-bottom:1px solid var(--border); border-right:1px solid var(--border); background:var(--white);">
+          <span style="font-weight:700; color:var(--green); margin-right:6px;">1.</span>
+          <strong>Browsing available numbers</strong><br>
+          <span style="color:var(--slate); font-size:10px;">Sees catalogue filtered by country, price, uniqueness</span>
+        </div>
+        <div style="padding:10px 16px; border-bottom:1px solid var(--border); background:#f8fafc;">
+          Numbers shown are VERIFIED + quality GREEN + expiry &gt;7d only
+        </div>
+
+        <div style="padding:10px 16px; border-bottom:1px solid var(--border); border-right:1px solid var(--border); background:var(--white);">
+          <span style="font-weight:700; color:var(--green); margin-right:6px;">2.</span>
+          <strong>Selects a number</strong><br>
+          <span style="color:var(--slate); font-size:10px;">Clicks "Choose this number" — slot held for 10 min</span>
+        </div>
+        <div style="padding:10px 16px; border-bottom:1px solid var(--border); background:#f8fafc;">
+          <span style="font-family:monospace; font-size:10px; background:#f1f5f9; padding:1px 5px; border-radius:3px;">SET NX EX 600</span>&nbsp; Atomic reservation — prevents duplicate claims
+        </div>
+
+        <div style="padding:10px 16px; border-bottom:1px solid var(--border); border-right:1px solid var(--border); background:var(--white);">
+          <span style="font-weight:700; color:var(--green); margin-right:6px;">3.</span>
+          <strong>Confirms purchase</strong><br>
+          <span style="color:var(--slate); font-size:10px;">Price (₹150–250 + GST), TIER_50 disclosure, accepts terms</span>
+        </div>
+        <div style="padding:10px 16px; border-bottom:1px solid var(--border); background:#f8fafc;">
+          Payment processed · Number state → <span style="font-family:monospace; font-size:10px; background:#fef9c3; padding:1px 5px; border-radius:3px;">RESERVED</span>
+        </div>
+
+        <div style="padding:10px 16px; border-bottom:1px solid var(--border); border-right:1px solid var(--border); background:var(--white);">
+          <span style="font-weight:700; color:var(--green); margin-right:6px;">4.</span>
+          <strong>Meta Embedded Signup</strong><br>
+          <span style="color:var(--slate); font-size:10px;">Completes Meta consent flow — no OTP entry needed</span>
+        </div>
+        <div style="padding:10px 16px; border-bottom:1px solid var(--border); background:#f8fafc;">
+          <span style="font-family:monospace; font-size:10px; background:#f1f5f9; padding:1px 5px; border-radius:3px;">FB.login()</span> called with <span style="font-family:monospace; font-size:10px; background:#f1f5f9; padding:1px 5px; border-radius:3px;">preverified_id</span> pre-filled · Customer skips OTP because Wati already verified the number
+        </div>
+
+        <div style="padding:10px 16px; border-bottom:1px solid var(--border); border-right:1px solid var(--border); background:var(--white);">
+          <span style="font-weight:700; color:var(--green); margin-right:6px;">5.</span>
+          <strong>"Setting up your number…" screen</strong><br>
+          <span style="color:var(--slate); font-size:10px;">Customer sees a progress screen</span>
+        </div>
+        <div style="padding:10px 16px; border-bottom:1px solid var(--border); background:#f8fafc;">
+          FINISH event → short-lived auth code received<br>
+          <span style="color:#dc2626; font-weight:600; font-size:10px;">⚡ Must exchange within 5 min</span> → long-lived access token<br>
+          <span style="font-family:monospace; font-size:10px; background:#f1f5f9; padding:1px 5px; border-radius:3px;">POST /{WABA-ID}/phone_numbers</span> + preverified_id → number assigned, no customer OTP required
+        </div>
+
+        <div style="padding:10px 16px; border-bottom:1px solid var(--border); border-right:1px solid var(--border); background:var(--white);">
+          <span style="font-weight:700; color:var(--green); margin-right:6px;">6.</span>
+          <strong>"Activation Pending" screen</strong><br>
+          <span style="color:var(--slate); font-size:10px;">60–120 min wait · can continue other onboarding</span>
+        </div>
+        <div style="padding:10px 16px; border-bottom:1px solid var(--border); background:#f8fafc;">
+          <span style="font-family:monospace; font-size:10px; background:#f1f5f9; padding:1px 5px; border-radius:3px;">POST /{WABA-ID}/subscribed_apps</span> → Wati message delivery wired to new WABA<br>
+          Poll <span style="font-family:monospace; font-size:10px; background:#f1f5f9; padding:1px 5px; border-radius:3px;">GET /phone_number?fields=status</span> every 5 min
+        </div>
+
+        <div style="padding:10px 16px; border-right:1px solid var(--border); background:var(--white);">
+          <span style="font-weight:700; color:var(--green); margin-right:6px;">7.</span>
+          <strong>"Your number is live!" notification</strong><br>
+          <span style="color:var(--slate); font-size:10px;">In-app alert + email · ready to send first message</span>
+        </div>
+        <div style="padding:10px 16px; background:#f0fdf4;">
+          Webhook received: status = <span style="font-family:monospace; font-size:10px; background:#dcfce7; padding:1px 5px; border-radius:3px; color:#15803d; font-weight:700;">CONNECTED</span> → number marked <span style="font-family:monospace; font-size:10px; background:var(--green); padding:1px 5px; border-radius:3px; color:#fff; font-weight:700;">ACTIVE</span> · customer notified ✓
+        </div>
+
+      </div>
+    </div>
+  </div>
+  <!-- ═══════════════════════════════════════════════
+       SLIDE 6 — KEY APIs
+  ═══════════════════════════════════════════════ -->
+  <div class="slide" id="s6">
+    <div class="slide-header">
+      <div class="slide-tag">Developer Reference</div>
+      <h2 class="slide-title">Key APIs — four groups covering the full <span>number lifecycle</span></h2>
+    </div>
+    <div class="api-grid" style="flex:1;">
+
+      <div class="api-panel">
+        <h4>1. Pool Management (Wati Ops)</h4>
+        <div class="api-desc">Admin-only endpoints to source and verify numbers into the pool</div>
+        <table class="api-table">
+          <tr><th>Method</th><th>Endpoint</th><th>Purpose</th></tr>
+          <tr>
+            <td><span class="method post">POST</span></td>
+            <td><span class="code">/{BIZ_PORTFOLIO_ID}/add_phone_numbers</span></td>
+            <td>Add a new number to pre-verified pool</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><span class="code">/{BIZ_PORTFOLIO_ID}/preverified_numbers</span></td>
+            <td>List pool inventory with status &amp; expiry</td>
+          </tr>
+          <tr>
+            <td><span class="method post">POST</span></td>
+            <td><span class="code">/{PREVERIFIED_ID}/request_code</span></td>
+            <td>Trigger OTP to the number (SMS/Voice)</td>
+          </tr>
+          <tr>
+            <td><span class="method post">POST</span></td>
+            <td><span class="code">/{PREVERIFIED_ID}/verify_code</span></td>
+            <td>Confirm OTP → status becomes VERIFIED</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="api-panel">
+        <h4>2. Customer Assignment (Frontend + Backend)</h4>
+        <div class="api-desc">Flow triggered after customer confirms purchase</div>
+        <table class="api-table">
+          <tr><th>Step</th><th>Call</th><th>Notes</th></tr>
+          <tr>
+            <td>1. Trigger signup</td>
+            <td><span class="code">FB.login()</span> with <span class="code">extras.setup.preVerifiedPhone.ids</span></td>
+            <td>Must be in direct onClick handler</td>
+          </tr>
+          <tr>
+            <td>2. Token exchange</td>
+            <td><span class="code">GET /oauth/access_token</span></td>
+            <td>Short-lived code → long-lived token. Must complete within 5 min</td>
+          </tr>
+          <tr>
+            <td>3. Assign number</td>
+            <td><span class="code">POST /{WABA_ID}/phone_numbers</span> + <span class="code">preverified_id</span></td>
+            <td>Skips OTP for customer because number is pre-verified</td>
+          </tr>
+          <tr>
+            <td>4. Webhooks</td>
+            <td><span class="code">POST /{WABA_ID}/subscribed_apps</span></td>
+            <td>Enables Wati message delivery on new WABA</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="api-panel">
+        <h4>3. Activation Polling (Backend)</h4>
+        <div class="api-desc">Detect when Meta transitions number from PENDING → CONNECTED</div>
+        <table class="api-table">
+          <tr><th>Method</th><th>Endpoint</th><th>Schedule</th></tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><span class="code">/{PHONE_NUMBER_ID}?fields=status,quality_rating,messaging_limit_tier</span></td>
+            <td>Every 5 min for 2 hrs, then every 15 min</td>
+          </tr>
+          <tr>
+            <td colspan="2"><strong>Status values:</strong> PENDING → CONNECTED (normal) / BANNED / FLAGGED (escalate)</td>
+            <td>Timeout at 3 hrs → ops alert</td>
+          </tr>
+          <tr>
+            <td colspan="3"><strong>Alternative:</strong> Configure WABA webhook for <span class="code">phone_number_status</span> events (push vs. poll)</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="api-panel">
+        <h4>4. Key Fields &amp; Constraints</h4>
+        <div class="api-desc">Critical values to validate before surfacing numbers to customers</div>
+        <table class="api-table">
+          <tr><th>Field</th><th>Safe value</th><th>If not safe</th></tr>
+          <tr>
+            <td><span class="code">code_verification_status</span></td>
+            <td>VERIFIED</td>
+            <td>Hide from customer UI</td>
+          </tr>
+          <tr>
+            <td><span class="code">verification_expiry_time</span></td>
+            <td>&gt; 7 days from now</td>
+            <td>Move to EXPIRED, alert ops</td>
+          </tr>
+          <tr>
+            <td><span class="code">quality_rating</span></td>
+            <td>GREEN</td>
+            <td>Hide (YELLOW/RED may get banned)</td>
+          </tr>
+          <tr>
+            <td><span class="code">messaging_limit_tier</span></td>
+            <td>TIER_50 (new numbers)</td>
+            <td>Disclose to customer — 50 msg/day limit</td>
+          </tr>
+          <tr>
+            <td>Session lock (Redis)</td>
+            <td>SET NX, EX 600</td>
+            <td>Return next available number if locked</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+    <!-- v4 deprecation warning -->
+    <div style="margin-top:14px; padding:12px 18px; background:#fef3c7; border:1.5px solid #fbbf24; border-radius:10px; font-size:12.5px; color:#78350f; display:flex; gap:10px; align-items:flex-start;">
+      <span style="font-size:20px; flex-shrink:0; line-height:1.3;">⚠️</span>
+      <div style="line-height:1.6;"><strong>Embedded Signup v2 deprecates October 15, 2026 — ~5 months away.</strong> The pre-verified numbers flow is currently documented against v2 (<code style="font-size:11px; background:rgba(0,0,0,.08); padding:1px 5px; border-radius:3px;">extras.setup.preVerifiedPhone.ids</code> + <code style="font-size:11px; background:rgba(0,0,0,.08); padding:1px 5px; border-radius:3px;">FINISH</code> event). <strong>Build directly on v4 from day one.</strong> Confirm that the pre-verified number parameter is supported in v4 before development starts — if the event shape or assignment API differs, the full flow needs redesign. See OQ-9.</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SLIDE 7 — FAILURE SCENARIOS P0
+  ═══════════════════════════════════════════════ -->
+  <div class="slide" id="s7">
+    <div class="slide-header">
+      <div class="slide-tag">Failure Scenarios — Embedded Signup &amp; Number Purchase</div>
+      <h2 class="slide-title">Purchase-specific failures prioritised + <span>generic catch-all bucket</span></h2>
+    </div>
+    <div style="flex:1; overflow:auto; margin-top:16px;">
+      <table class="scenario-table">
+        <thead>
+          <tr>
+            <th style="width:50px;">ID</th>
+            <th style="width:60px;">Priority</th>
+            <th style="width:105px;">Preventable?</th>
+            <th style="width:180px;">Scenario</th>
+            <th style="width:160px;">Trigger</th>
+            <th>Customer-Facing Action</th>
+            <th style="width:150px;">Backend Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- ── P0 — sorted by frequency × impact ── -->
+          <tr>
+            <td class="scenario-id">F-11</td>
+            <td><span class="priority p0">P0</span></td>
+            <td><span style="display:inline-block;padding:2px 7px;border-radius:10px;background:#e8f5e9;color:#2e7d32;font-size:10px;font-weight:700;white-space:nowrap;">✅ System prevents</span><div style="font-size:9.5px;color:#2e7d32;margin-top:3px;">Call FB.login() in synchronous onClick — browser can't block it</div></td>
+            <td>Meta signup popup blocked by browser</td>
+            <td>FB.login() called asynchronously (after await or timeout), not in direct user click — browser popup blocker fires</td>
+            <td>Inline banner: "Your browser blocked the setup window. Click here to open it." — large CTA button</td>
+            <td>Re-call FB.login() in direct onClick handler; do not release reservation</td>
+          </tr>
+          <tr>
+            <td class="scenario-id">F-01</td>
+            <td><span class="priority p0">P0</span></td>
+            <td><span style="display:inline-block;padding:2px 7px;border-radius:10px;background:#f5f5f5;color:#616161;font-size:10px;font-weight:700;white-space:nowrap;">❌ Not preventable</span><div style="font-size:9.5px;color:#9e9e9e;margin-top:3px;">User choice — handle gracefully</div></td>
+            <td>Customer cancels embedded signup popup</td>
+            <td>CANCEL event from FB.login()</td>
+            <td>"Looks like you closed the setup window. Your number is still available." + <em>Try Again</em> / <em>Choose different</em></td>
+            <td>Release reservation; 2-min grace window for retry</td>
+          </tr>
+          <tr>
+            <td class="scenario-id">F-02</td>
+            <td><span class="priority p0">P0</span></td>
+            <td><span style="display:inline-block;padding:2px 7px;border-radius:10px;background:#fff8e1;color:#f57f17;font-size:10px;font-weight:700;white-space:nowrap;">⚠️ Partial</span><div style="font-size:9.5px;color:#f57f17;margin-top:3px;">Pre-flight scope check reduces exposure</div></td>
+            <td>Missing Meta permissions</td>
+            <td>error event: MISSING_PERMISSIONS</td>
+            <td>"We couldn't get the permissions needed to connect your number." + <em>Try Again</em> with explicit permission re-prompt</td>
+            <td>Pre-flight scope check before surfacing purchase; release reservation; log error subcode</td>
+          </tr>
+          <tr>
+            <td class="scenario-id">F-06</td>
+            <td><span class="priority p0">P0</span></td>
+            <td><span style="display:inline-block;padding:2px 7px;border-radius:10px;background:#fff8e1;color:#f57f17;font-size:10px;font-weight:700;white-space:nowrap;">⚠️ Partial</span><div style="font-size:9.5px;color:#f57f17;margin-top:3px;">Retry logic reduces risk; network failures can't be eliminated</div></td>
+            <td>Token exchange failure</td>
+            <td>OAuth /access_token returns 4xx/5xx or code expired (&gt;5 min)</td>
+            <td>"Your connection was interrupted. Your number is still available." + <em>Try Again</em></td>
+            <td>Retry ×2 with backoff (2s, 4s); release reservation if all fail</td>
+          </tr>
+          <tr>
+            <td class="scenario-id">F-18</td>
+            <td><span class="priority p0">P0</span></td>
+            <td><span style="display:inline-block;padding:2px 7px;border-radius:10px;background:#e8f5e9;color:#2e7d32;font-size:10px;font-weight:700;white-space:nowrap;">✅ System prevents</span><div style="font-size:9.5px;color:#2e7d32;margin-top:3px;">Redis SET NX EX 600 — atomic lock eliminates race</div></td>
+            <td>Duplicate number allocation — concurrency race</td>
+            <td>Same number surfaced to two users simultaneously before reservation is acquired</td>
+            <td>"That number was just claimed. Here's another option." — auto-surface next available</td>
+            <td>Atomic allocation via SET NX prevents duplicate; if race detected at DB layer, release reservation, auto-advance to next available. Enforce unique constraint on (preverified_id, state=ACTIVE).</td>
+          </tr>
+          <tr>
+            <td class="scenario-id">F-16</td>
+            <td><span class="priority p0">P0</span></td>
+            <td><span style="display:inline-block;padding:2px 7px;border-radius:10px;background:#fff8e1;color:#f57f17;font-size:10px;font-weight:700;white-space:nowrap;">⚠️ Partial</span><div style="font-size:9.5px;color:#f57f17;margin-top:3px;">Strict FINISH event handling reduces to near-zero; can't fully eliminate</div></td>
+            <td>Claimed number ID not captured — silent mismatch</td>
+            <td>FINISH event received but backend stores preverified_id instead of the assigned phone_number_id (session logging / API lookup failure)</td>
+            <td>"We're completing your setup. This may take a few minutes." — no hard error shown; silent recovery attempted</td>
+            <td>Retry /phone_numbers lookup to map preverified_id → display_phone_number → phone_number_id. Alert ops if mapping fails after 3 retries. Most dangerous silent failure — number appears claimed but is unusable.</td>
+          </tr>
+          <!-- ── P1 — sorted by frequency × impact ── -->
+          <tr>
+            <td class="scenario-id">F-04</td>
+            <td><span class="priority p1">P1</span></td>
+            <td><span style="display:inline-block;padding:2px 7px;border-radius:10px;background:#fff8e1;color:#f57f17;font-size:10px;font-weight:700;white-space:nowrap;">⚠️ Partial</span><div style="font-size:9.5px;color:#f57f17;margin-top:3px;">Pre-flight verification check reduces occurrence; can't force Meta approval</div></td>
+            <td>Business verification incomplete</td>
+            <td>WABA creation fails — no unified cert approval at Meta</td>
+            <td>3-step checklist: Add biz info → Submit for review → Return to Wati. CTAs: "Complete Verification" + "I'll do this later" (sends reminder email in 24h)</td>
+            <td>Pre-flight business verification status check before surfacing "Purchase" CTA; release reservation; save checkpoint; schedule reminder email</td>
+          </tr>
+          <tr>
+            <td class="scenario-id">F-03</td>
+            <td><span class="priority p1">P1</span></td>
+            <td><span style="display:inline-block;padding:2px 7px;border-radius:10px;background:#f5f5f5;color:#616161;font-size:10px;font-weight:700;white-space:nowrap;">❌ Not preventable</span><div style="font-size:9.5px;color:#9e9e9e;margin-top:3px;">Meta's policy decision — applies to all embedded signup flows, not purchase-specific</div></td>
+            <td>Business account restricted/suspended</td>
+            <td>error event: BUSINESS_RESTRICTED or ACCOUNT_BANNED</td>
+            <td>"Your Meta Business account has a restriction. This is managed by Meta." + link to Meta Help Center. <em>No retry CTA.</em></td>
+            <td>Release reservation; log fbtrace_id; create support visibility record</td>
+          </tr>
+          <tr>
+            <td class="scenario-id">F-07</td>
+            <td><span class="priority p1">P1</span></td>
+            <td><span style="display:inline-block;padding:2px 7px;border-radius:10px;background:#fff8e1;color:#f57f17;font-size:10px;font-weight:700;white-space:nowrap;">⚠️ Partial</span><div style="font-size:9.5px;color:#f57f17;margin-top:3px;">Inventory health checks reduce probability; Meta state can drift</div></td>
+            <td>Number already registered at Meta (409)</td>
+            <td>POST /phone_numbers returns 409</td>
+            <td>"That number is no longer available. Here's the next best option:" — auto-surface alternative</td>
+            <td>Mark number CONFLICT in inventory; flag for ops; offer next available. Customer recovers immediately — doesn't fully block onboarding.</td>
+          </tr>
+          <tr>
+            <td class="scenario-id">F-08</td>
+            <td><span class="priority p1">P1</span></td>
+            <td><span style="display:inline-block;padding:2px 7px;border-radius:10px;background:#e8f5e9;color:#2e7d32;font-size:10px;font-weight:700;white-space:nowrap;">✅ System prevents</span><div style="font-size:9.5px;color:#2e7d32;margin-top:3px;">Nightly expiry sweep + surface only >7 days remaining; if this fires, the sweep failed</div></td>
+            <td>Expired preverified_id — core inventory logic failure</td>
+            <td>POST /phone_numbers returns 400 — expiry race during checkout</td>
+            <td>"This number expired before setup completed. We've found you another one." — auto-select next</td>
+            <td>If this fires, the nightly expiry checks have failed — escalate as inventory system failure, not just a handler. Mark EXPIRED, auto-advance to next available, alert ops.</td>
+          </tr>
+          <!-- ── P2 ── -->
+          <tr>
+            <td class="scenario-id">F-09</td>
+            <td><span class="priority p2">P2</span></td>
+            <td><span style="display:inline-block;padding:2px 7px;border-radius:10px;background:#f5f5f5;color:#616161;font-size:10px;font-weight:700;white-space:nowrap;">❌ Not preventable</span><div style="font-size:9.5px;color:#9e9e9e;margin-top:3px;">Meta controls PENDING→CONNECTED timing</div></td>
+            <td>Activation stuck in PENDING &gt;3 hours</td>
+            <td>Polling detects no CONNECTED after 3 hours</td>
+            <td>Email: "Setup is taking longer than expected. Our team will update you within 4 business hours." Persistent dashboard banner with support CTA.</td>
+            <td>Doesn't block signup — mainly operational visibility. Create helpdesk ticket; assign to ops; do not auto-retry assignment.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Generic / Infrastructure bucket -->
+      <div style="margin-top:14px; background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px 18px;">
+        <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:10px;">Generic / Infrastructure — standard catch-all handlers, not purchase-specific</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div style="background:#fff; border:1px solid var(--border); border-radius:8px; padding:11px 13px;">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:5px;"><span class="scenario-id" style="font-size:12px;">F-05</span><span class="priority p1">P1</span><span style="display:inline-block;padding:1px 6px;border-radius:8px;background:#f5f5f5;color:#616161;font-size:9.5px;font-weight:700;">❌ Not preventable</span></div>
+            <div style="font-size:12.5px; font-weight:600; color:var(--text); margin-bottom:3px;">General / unknown Meta error</div>
+            <div style="font-size:11px; color:var(--muted); line-height:1.5;">Unrecognised error event from FB.login() — "Something went wrong, try again" + fbtrace_id logging. Standard error boundary, applies to all embedded signup flows not just this feature.</div>
+          </div>
+          <div style="background:#fff; border:1px solid var(--border); border-radius:8px; padding:11px 13px;">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:5px;"><span class="scenario-id" style="font-size:12px;">F-10</span><span class="priority p1">P1</span><span style="display:inline-block;padding:1px 6px;border-radius:8px;background:#f5f5f5;color:#616161;font-size:9.5px;font-weight:700;">❌ Not preventable</span></div>
+            <div style="font-size:12.5px; font-weight:600; color:var(--text); margin-bottom:3px;">Network timeout mid-flow</div>
+            <div style="font-size:11px; color:var(--muted); line-height:1.5;">Any API call &gt;10s — preserve lock, show countdown overlay, auto-retry ×4 every 15s. Infrastructure resilience pattern shared across all flows.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SLIDE 8 — FAILURE SCENARIOS P2 (Admin)
+  ═══════════════════════════════════════════════ -->
+  <div class="slide" id="s8">
+    <div class="slide-header">
+      <div class="slide-tag">Admin / Ops — Number Lifecycle &amp; Failure Scenarios</div>
+      <h2 class="slide-title">How numbers enter the pool — <span>register → verify → activate</span></h2>
+    </div>
+
+    <!-- Number lifecycle flow strip -->
+    <div style="margin-top:14px; margin-bottom:4px;">
+      <div style="font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.8px; margin-bottom:8px;">Number Lifecycle — Admin-operated until customer buys</div>
+      <div style="display:flex; align-items:stretch; gap:0; overflow-x:auto;">
+
+        <!-- Step 1: Register -->
+        <div style="flex:1; min-width:120px; background:#f0fdf4; border:1px solid #86efac; border-radius:10px 0 0 10px; padding:10px 12px; position:relative;">
+          <div style="font-size:9px; font-weight:700; color:#16a34a; text-transform:uppercase; letter-spacing:.6px; margin-bottom:4px;">Step 1 · Admin</div>
+          <div style="font-size:12px; font-weight:700; color:var(--navy);">Register</div>
+          <div style="font-size:10px; color:var(--slate); margin-top:3px;">Add number to Wati pool via Meta API</div>
+          <div style="font-size:9px; font-family:monospace; color:#16a34a; margin-top:6px; background:#dcfce7; padding:2px 6px; border-radius:4px; display:inline-block;">POST /add_phone_numbers</div>
+          <div style="margin-top:6px; display:inline-block; font-size:9px; padding:2px 8px; background:#dcfce7; border:1px solid #86efac; border-radius:10px; color:#15803d; font-weight:700;">UNVERIFIED</div>
+        </div>
+
+        <div style="display:flex; align-items:center; padding:0 4px; color:#86efac; font-size:18px; font-weight:300;">›</div>
+
+        <!-- Step 2: Request OTP -->
+        <div style="flex:1; min-width:120px; background:#f0fdf4; border:1px solid #86efac; border-radius:0; padding:10px 12px; border-left:none;">
+          <div style="font-size:9px; font-weight:700; color:#16a34a; text-transform:uppercase; letter-spacing:.6px; margin-bottom:4px;">Step 2 · Admin</div>
+          <div style="font-size:12px; font-weight:700; color:var(--navy);">Request OTP</div>
+          <div style="font-size:10px; color:var(--slate); margin-top:3px;">Trigger verification code to number</div>
+          <div style="font-size:9px; font-family:monospace; color:#16a34a; margin-top:6px; background:#dcfce7; padding:2px 6px; border-radius:4px; display:inline-block;">POST /request_code</div>
+          <div style="margin-top:6px; display:inline-block; font-size:9px; padding:2px 8px; background:#fef9c3; border:1px solid #fde047; border-radius:10px; color:#854d0e; font-weight:700;">VERIFICATION_PENDING</div>
+        </div>
+
+        <div style="display:flex; align-items:center; padding:0 4px; color:#86efac; font-size:18px; font-weight:300;">›</div>
+
+        <!-- Step 3: Verify -->
+        <div style="flex:1; min-width:120px; background:#f0fdf4; border:1px solid #86efac; border-radius:0; padding:10px 12px; border-left:none;">
+          <div style="font-size:9px; font-weight:700; color:#16a34a; text-transform:uppercase; letter-spacing:.6px; margin-bottom:4px;">Step 3 · Admin</div>
+          <div style="font-size:12px; font-weight:700; color:var(--navy);">Verify OTP</div>
+          <div style="font-size:10px; color:var(--slate); margin-top:3px;">Enter code — number becomes VERIFIED</div>
+          <div style="font-size:9px; font-family:monospace; color:#16a34a; margin-top:6px; background:#dcfce7; padding:2px 6px; border-radius:4px; display:inline-block;">POST /verify_code</div>
+          <div style="margin-top:6px; display:inline-block; font-size:9px; padding:2px 8px; background:#dbeafe; border:1px solid #93c5fd; border-radius:10px; color:#1d4ed8; font-weight:700;">VERIFIED → AVAILABLE</div>
+        </div>
+
+        <div style="display:flex; align-items:center; padding:0 4px; color:#94a3b8; font-size:18px; font-weight:300;">›</div>
+
+        <!-- Divider: Customer takes over -->
+        <div style="display:flex; align-items:center; padding:0 6px;">
+          <div style="width:1px; height:60px; background:#e2e8f0;"></div>
+          <div style="font-size:9px; color:var(--muted); writing-mode:vertical-rl; text-orientation:mixed; transform:rotate(180deg); padding:0 2px; white-space:nowrap;">Customer →</div>
+        </div>
+
+        <!-- Step 4: Customer Buys (Reserve) -->
+        <div style="flex:1; min-width:120px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:0; padding:10px 12px; border-left:none;">
+          <div style="font-size:9px; font-weight:700; color:var(--slate); text-transform:uppercase; letter-spacing:.6px; margin-bottom:4px;">Step 4 · Customer</div>
+          <div style="font-size:12px; font-weight:700; color:var(--navy);">Buy &amp; Connect</div>
+          <div style="font-size:10px; color:var(--slate); margin-top:3px;">Purchase + Meta Embedded Signup</div>
+          <div style="font-size:9px; font-family:monospace; color:var(--slate); margin-top:6px; background:#f1f5f9; padding:2px 6px; border-radius:4px; display:inline-block;">FB.login() + preverified_id</div>
+          <div style="margin-top:6px; display:inline-block; font-size:9px; padding:2px 8px; background:#fef3c7; border:1px solid #fbbf24; border-radius:10px; color:#92400e; font-weight:700;">RESERVED → PENDING</div>
+        </div>
+
+        <div style="display:flex; align-items:center; padding:0 4px; color:#86efac; font-size:18px; font-weight:300;">›</div>
+
+        <!-- Step 5: Activation -->
+        <div style="flex:1; min-width:120px; background:var(--green-light); border:1px solid var(--green); border-radius:0 10px 10px 0; padding:10px 12px; border-left:none;">
+          <div style="font-size:9px; font-weight:700; color:var(--green-dark); text-transform:uppercase; letter-spacing:.6px; margin-bottom:4px;">Step 5 · Meta</div>
+          <div style="font-size:12px; font-weight:700; color:var(--navy);">Activation</div>
+          <div style="font-size:10px; color:var(--slate); margin-top:3px;">PENDING → CONNECTED (60–120 min)</div>
+          <div style="font-size:9px; font-family:monospace; color:var(--green-dark); margin-top:6px; background:#dcfce7; padding:2px 6px; border-radius:4px; display:inline-block;">GET /phone_number?fields=status</div>
+          <div style="margin-top:6px; display:inline-block; font-size:9px; padding:2px 8px; background:var(--green); border-radius:10px; color:#fff; font-weight:700;">ACTIVE</div>
+        </div>
+
+      </div>
+      <div style="margin-top:6px; font-size:10px; color:var(--muted); font-style:italic;">Failures in steps 1–3 are admin/ops failures (below). Failures in steps 4–5 are covered in the purchase-specific slides.</div>
+    </div>
+
+    <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;">
+
+    <div style="font-size:11px; font-weight:700; color:var(--navy); margin-bottom:8px; text-transform:uppercase; letter-spacing:.6px;">Inventory management failure scenarios</div>
+    <div style="flex:1; overflow:auto;">
+      <table class="scenario-table">
+        <thead>
+          <tr>
+            <th style="width:50px;">ID</th>
+            <th style="width:60px;">Priority</th>
+            <th style="width:105px;">Preventable?</th>
+            <th style="width:200px;">Scenario</th>
+            <th style="width:200px;">Trigger</th>
+            <th>Admin-Facing Action</th>
+            <th>Prevention</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="background:#fff8e1;">
+            <td class="scenario-id">F-19</td>
+            <td><span class="priority p0">P0</span></td>
+            <td><span style="display:inline-block;padding:2px 7px;border-radius:10px;background:#fff8e1;color:#f57f17;font-size:10px;font-weight:700;white-space:nowrap;">⚠️ Partial</span><div style="font-size:9.5px;color:#f57f17;margin-top:3px;">Build on v4 from day 1 eliminates risk; depends on OQ-9 resolution</div></td>
+            <td>Embedded Signup v2 → v4 migration not completed before deprecation deadline</td>
+            <td>October 15, 2026: Meta deprecates Embedded Signup v2. All <code>FB.login()</code> calls in the purchase flow break — the entire "Purchase Wati Number" path fails for every user.</td>
+            <td>Complete purchase flow unavailable; users cannot complete embedded signup or connect a number via this path</td>
+            <td><strong>Platform risk — must resolve before build starts:</strong> Confirm v4 supports <code>extras.setup.preVerifiedPhone.ids</code> (OQ-9, currently unresolved). If confirmed, build directly on v4 — do not ship any v2-dependent code. If v4 support is absent, feature is blocked until Meta adds it or an alternative is available.</td>
+          </tr>
+          <tr>
+            <td class="scenario-id">F-15</td>
+            <td><span class="priority p1">P1</span></td>
+            <td><span style="display:inline-block;padding:2px 7px;border-radius:10px;background:#e8f5e9;color:#2e7d32;font-size:10px;font-weight:700;white-space:nowrap;">✅ System prevents</span><div style="font-size:9.5px;color:#2e7d32;margin-top:3px;">Nightly re-verify job + clearance pricing; expiry never catches surfaced numbers if job runs</div></td>
+            <td>Verification expiry approaching — number nearing <code style="font-size:10px;">verification_expiry_time</code></td>
+            <td>Nightly job detects &lt;30 days validity remaining</td>
+            <td>None — no customer impact if handled proactively</td>
+            <td>
+              <strong>Primary:</strong> Auto re-verify via request_code + verify_code before expiry; remove from surfaced inventory immediately if &lt;7 days remaining. If auto re-verify fails, alert ops for manual action.<br><br>
+              <strong>Alternative (clearance):</strong> Numbers with 7–30 days remaining surface in a "Discounted" tier at reduced price (e.g. ₹75 vs ₹150) — sell before expiry rather than waste verified stock. Customer activation window must complete within remaining validity period.
+            </td>
+          </tr>
+          <tr>
+            <td class="scenario-id">F-17</td>
+            <td><span class="priority p1">P1</span></td>
+            <td><span style="display:inline-block;padding:2px 7px;border-radius:10px;background:#fff8e1;color:#f57f17;font-size:10px;font-weight:700;white-space:nowrap;">⚠️ Partial</span><div style="font-size:9.5px;color:#f57f17;margin-top:3px;">Escalation sequence reduces abandonment; can't force customer to complete registration</div></td>
+            <td>Number claimed but WABA registration never completed</td>
+            <td>Customer successfully paid for +91-xxxx but registration status remains pending beyond expected window</td>
+            <td>Dashboard banner: "Complete setup to activate your number." with CTA to resume</td>
+            <td>Day 30: reminder email. Day 60: reminder + in-app nudge. Day 75: escalation email with support link. Day 85: ops escalation. After 90 days: flag for manual review; consider releasing number back to pool.</td>
+          </tr>
+          <tr>
+            <td class="scenario-id">F-12</td>
+            <td><span class="priority p2">P2</span></td>
+            <td><span style="display:inline-block;padding:2px 7px;border-radius:10px;background:#e8f5e9;color:#2e7d32;font-size:10px;font-weight:700;white-space:nowrap;">✅ System prevents</span><div style="font-size:9.5px;color:#2e7d32;margin-top:3px;">Enforce 24h cooldown at app layer; track timestamps — don't rely on Meta to reject</div></td>
+            <td>OTP rate limit hit during number verification</td>
+            <td><code>POST /request_code</code> returns error code 4</td>
+            <td>Mark number RATE_LIMITED in admin UI with countdown timer. Slack/email alert if &gt;5 numbers rate-limited in 1 hour (systemic flag). Block retry for 24 hours.</td>
+            <td>Track <code>rate_limited_at</code> timestamp; enforce 24h cooldown at Wati app layer — do not rely on Meta to reject</td>
+          </tr>
+          <tr>
+            <td class="scenario-id">F-13</td>
+            <td><span class="priority p2">P2</span></td>
+            <td><span style="display:inline-block;padding:2px 7px;border-radius:10px;background:#fff8e1;color:#f57f17;font-size:10px;font-weight:700;white-space:nowrap;">⚠️ Partial</span><div style="font-size:9.5px;color:#f57f17;margin-top:3px;">Expiry timer in admin UI reduces stale submissions; wrong codes (human error) can't be eliminated</div></td>
+            <td>OTP verification code incorrect or expired</td>
+            <td><code>POST /verify_code</code> returns 422</td>
+            <td>Admin UI: "Verification code incorrect or expired. Request a new code." CTA: Request new code (if not rate-limited). All attempts logged in audit trail.</td>
+            <td>Codes are ~10-min validity. Admin should verify promptly after requesting; build timer in admin UI to show code expiry countdown</td>
+          </tr>
+          <tr>
+            <td class="scenario-id">F-14</td>
+            <td><span class="priority p2">P2</span></td>
+            <td><span style="display:inline-block;padding:2px 7px;border-radius:10px;background:#fff8e1;color:#f57f17;font-size:10px;font-weight:700;white-space:nowrap;">⚠️ Partial</span><div style="font-size:9.5px;color:#f57f17;margin-top:3px;">Alerts enable timely ops response; automate procurement trigger to make fully preventable</div></td>
+            <td>Number inventory drops below threshold</td>
+            <td>Nightly health-check job: AVAILABLE count &lt; 20 per country</td>
+            <td>Slack alert: "⚠️ India pool: 8 numbers available (threshold: 20)." Admin inventory dashboard: red indicator on health card. Customer flow unaffected until 0.</td>
+            <td>Nightly job at 02:00 UTC per country; configure Slack webhook for ops team; automate threshold per country based on demand signal</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:16px; padding:12px 16px; background:var(--green-light); border:1px solid var(--green); border-radius:10px; font-size:13px; color:var(--green-dark); display:flex; gap:10px; align-items:center;">
+      <span style="font-size:18px;">📋</span>
+      <span><strong>All 19 failure scenarios</strong> (10 purchase-specific + 2 generic + 7 admin/ops/platform) are fully specified in the <strong>Developer Requirements Doc</strong> — ready for engineering handoff.</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SLIDE 9 — MOCK SCREENS
+  ═══════════════════════════════════════════════ -->
+  <div class="slide" id="s9">
+    <div class="slide-header">
+      <div class="slide-tag">Prototype</div>
+      <h2 class="slide-title" style="color:#fff;">12 screens — customer + admin + analytics + <span style="color:var(--green);">error states</span></h2>
+    </div>
+    <div class="screens-grid">
+
+      <!-- S1: Option Selection -->
+      <div class="screen-thumb">
+        <div class="screen-preview" style="background:#f8fafc;">
+          <div class="mini-screen">
+            <div class="mini-topbar"></div>
+            <div style="font-size:4px;font-weight:700;color:#1a202c;margin-bottom:3px;">Connect Your WhatsApp Number</div>
+            <div class="mini-card" style="border-color:var(--green);"><div style="color:var(--green);font-weight:700;">✨ Purchase a Wati Number</div><div style="color:#718096;">₹150/mo · Pre-verified</div></div>
+            <div class="mini-card"><div>📱 Use Existing Number</div></div>
+            <div class="mini-card"><div>🧪 Meta Test Number</div></div>
+          </div>
+        </div>
+        <div class="screen-info"><div class="screen-num">Screen 1</div><div class="screen-name">Number Selection — 3 paths</div></div>
+      </div>
+
+      <!-- S1a: Existing Number -->
+      <div class="screen-thumb">
+        <div class="screen-preview" style="background:#f8fafc;">
+          <div class="mini-screen">
+            <div class="mini-topbar"></div>
+            <div style="font-size:4px;font-weight:700;color:#1a202c;margin-bottom:3px;">Enter Your Business Number</div>
+            <div class="mini-card">
+              <div style="color:#718096;font-size:3.5px;">Country code</div>
+              <div class="mini-row">
+                <div class="mini-cell dark" style="flex:.5;"></div>
+                <div class="mini-cell" style="flex:1.5;"></div>
+              </div>
+            </div>
+            <div style="font-size:3px;color:#e53e3e;margin-top:2px;">⚠️ Requires deregistration from personal WhatsApp</div>
+            <div class="mini-btn sm"></div>
+          </div>
+        </div>
+        <div class="screen-info"><div class="screen-num">Screen 1a</div><div class="screen-name">Existing Number Input + Validation</div></div>
+      </div>
+
+      <!-- S2: Browse -->
+      <div class="screen-thumb">
+        <div class="screen-preview" style="background:#f8fafc;">
+          <div class="mini-screen">
+            <div class="mini-topbar"></div>
+            <div style="font-size:3.5px;font-weight:700;margin-bottom:2px;">Choose Your Number</div>
+            <div style="display:flex;gap:1.5px;margin-bottom:1.5px;">
+              <div style="font-size:3px;background:#e2e8f0;padding:1px 3px;border-radius:1px;color:#4a5568;">Number</div>
+              <div style="font-size:3px;background:#e2e8f0;padding:1px 3px;border-radius:1px;color:#4a5568;">Type</div>
+              <div style="font-size:3px;background:#e2e8f0;padding:1px 3px;border-radius:1px;color:#4a5568;">Uniqueness</div>
+              <div style="font-size:3px;background:#e2e8f0;padding:1px 3px;border-radius:1px;color:#4a5568;">₹/mo</div>
+              <div style="font-size:3px;background:#e2e8f0;padding:1px 3px;border-radius:1px;color:#4a5568;">Buy</div>
+            </div>
+            <div class="mini-row" style="margin-bottom:1px;"><div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell dark"></div><div style="width:8px;height:4px;background:var(--green);border-radius:.5px;"></div></div>
+            <div class="mini-row" style="margin-bottom:1px;"><div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell dark"></div><div style="width:8px;height:4px;background:var(--green);border-radius:.5px;"></div></div>
+            <div class="mini-row"><div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell dark"></div><div style="width:8px;height:4px;background:var(--green);border-radius:.5px;"></div></div>
+          </div>
+        </div>
+        <div class="screen-info"><div class="screen-num">Screen 2</div><div class="screen-name">Number Browsing — Table View</div></div>
+      </div>
+
+      <!-- S3: Purchase confirmation -->
+      <div class="screen-thumb">
+        <div class="screen-preview" style="background:#f8fafc;">
+          <div class="mini-screen">
+            <div class="mini-topbar"></div>
+            <div style="font-size:3.5px;font-weight:700;margin-bottom:2px;">Confirm Purchase</div>
+            <div class="mini-card">
+              <div class="mini-row"><div style="font-size:3px;color:#718096;">Number</div><div style="font-size:3px;color:#1a202c;">+91 98765 4XXXX</div></div>
+              <div class="mini-row"><div style="font-size:3px;color:#718096;">Base price</div><div style="font-size:3px;">₹150</div></div>
+              <div class="mini-row"><div style="font-size:3px;color:#718096;">GST 18%</div><div style="font-size:3px;">₹27</div></div>
+              <div class="mini-row"><div style="font-size:3px;font-weight:700;">Total</div><div style="font-size:3px;font-weight:700;color:var(--green);">₹177/mo</div></div>
+            </div>
+            <div class="mini-btn"></div>
+          </div>
+        </div>
+        <div class="screen-info"><div class="screen-num">Screen 3</div><div class="screen-name">Purchase Confirmation + GST</div></div>
+      </div>
+
+      <!-- S4: Embedded signup in progress -->
+      <div class="screen-thumb">
+        <div class="screen-preview" style="background:#1A2234;">
+          <div class="mini-screen" style="color:#fff;">
+            <div style="font-size:4px;font-weight:700;margin-bottom:3px;">WhatsApp Setup in Progress</div>
+            <div style="width:30px;height:3px;background:rgba(255,255,255,.3);border-radius:1.5px;overflow:hidden;margin-bottom:3px;"><div style="width:60%;height:100%;background:var(--green);"></div></div>
+            <div style="font-size:3px;color:rgba(255,255,255,.6);">Meta embedded signup window is open.<br>Do not close this page.</div>
+            <div style="margin-top:3px;width:20px;height:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);border-radius:1.5px;display:flex;align-items:center;justify-content:center;"><span style="font-size:4px;">f</span></div>
+          </div>
+        </div>
+        <div class="screen-info"><div class="screen-num">Screen 4</div><div class="screen-name">Embedded Signup In-Progress</div></div>
+      </div>
+
+      <!-- S5: Activation pending -->
+      <div class="screen-thumb">
+        <div class="screen-preview" style="background:#fffbeb;">
+          <div class="mini-screen">
+            <div class="mini-topbar"></div>
+            <div style="font-size:3.5px;font-weight:700;margin-bottom:2px;">⏳ Activating Your Number</div>
+            <div style="font-size:3px;color:#92400e;margin-bottom:2px;">Meta is activating your number — typically 60–120 min</div>
+            <div style="display:flex;gap:2px;margin-bottom:2px;">
+              <div style="width:8px;height:2px;background:var(--green);border-radius:1px;"></div>
+              <div style="width:8px;height:2px;background:#fcd34d;border-radius:1px;"></div>
+              <div style="width:8px;height:2px;background:#e2e8f0;border-radius:1px;"></div>
+            </div>
+            <div class="mini-card"><div style="font-size:3px;">While you wait: Set up welcome message →</div></div>
+          </div>
+        </div>
+        <div class="screen-info"><div class="screen-num">Screen 5</div><div class="screen-name">Activation Pending (60–120 min)</div></div>
+      </div>
+
+      <!-- S6: Activation complete -->
+      <div class="screen-thumb">
+        <div class="screen-preview" style="background:var(--green-light);">
+          <div class="mini-screen">
+            <div class="mini-topbar" style="background:var(--green);"></div>
+            <div style="text-align:center;font-size:8px;margin-bottom:2px;">🎉</div>
+            <div style="font-size:3.5px;font-weight:700;color:var(--green-dark);text-align:center;margin-bottom:2px;">Your number is live!</div>
+            <div style="font-size:3px;color:var(--muted);text-align:center;">+91 98765 4XXXX · Mumbai · 🟢 GREEN</div>
+            <div class="mini-btn" style="width:50%;margin:3px auto 0;"></div>
+          </div>
+        </div>
+        <div class="screen-info"><div class="screen-num">Screen 6</div><div class="screen-name">Activation Complete</div></div>
+      </div>
+
+      <!-- S7: Dashboard upgrade banner -->
+      <div class="screen-thumb">
+        <div class="screen-preview" style="background:#f8fafc;">
+          <div class="mini-screen">
+            <div class="mini-topbar"></div>
+            <div style="background:var(--green);border-radius:2px;padding:2px 3px;margin-bottom:2px;display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:3px;color:#fff;">🚀 Upgrade to a real WhatsApp number</span>
+              <span style="font-size:3px;color:rgba(255,255,255,.6);">×</span>
+            </div>
+            <div class="mini-row"><div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div></div>
+            <div class="mini-row"><div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div></div>
+            <div class="mini-row"><div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div></div>
+          </div>
+        </div>
+        <div class="screen-info"><div class="screen-num">Screen 7</div><div class="screen-name">Dashboard + Upgrade Banner</div></div>
+      </div>
+
+      <!-- S8: Admin inventory -->
+      <div class="screen-thumb">
+        <div class="screen-preview" style="background:var(--navy);">
+          <div class="mini-screen" style="color:#fff;">
+            <div style="font-size:4px;font-weight:700;margin-bottom:2px;">Admin — Number Inventory</div>
+            <div style="display:flex;gap:1.5px;margin-bottom:1.5px;">
+              <div style="font-size:2.5px;color:rgba(255,255,255,.5);flex:1;">Number</div>
+              <div style="font-size:2.5px;color:rgba(255,255,255,.5);flex:.8;">Status</div>
+              <div style="font-size:2.5px;color:rgba(255,255,255,.5);flex:.8;">Expiry</div>
+              <div style="font-size:2.5px;color:rgba(255,255,255,.5);flex:.5;">Action</div>
+            </div>
+            <div class="mini-row" style="background:rgba(255,255,255,.05);border-radius:.5px;padding:1px;margin-bottom:1px;">
+              <div class="mini-cell" style="background:rgba(255,255,255,.1);"></div>
+              <div style="width:10px;height:3px;background:#22c55e;border-radius:1px;margin:0 1px;"></div>
+              <div class="mini-cell" style="background:rgba(255,255,255,.1);"></div>
+              <div style="width:6px;height:3px;background:rgba(255,255,255,.2);border-radius:1px;"></div>
+            </div>
+            <div class="mini-row" style="background:rgba(255,255,255,.05);border-radius:.5px;padding:1px;">
+              <div class="mini-cell" style="background:rgba(255,255,255,.1);"></div>
+              <div style="width:10px;height:3px;background:#fbbf24;border-radius:1px;margin:0 1px;"></div>
+              <div class="mini-cell" style="background:rgba(255,255,255,.1);"></div>
+              <div style="width:6px;height:3px;background:rgba(255,255,255,.2);border-radius:1px;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="screen-info"><div class="screen-num">Screen 8</div><div class="screen-name">Admin Inventory Management</div></div>
+      </div>
+
+      <!-- S9: Analytics -->
+      <div class="screen-thumb">
+        <div class="screen-preview" style="background:#f8fafc;">
+          <div class="mini-screen">
+            <div class="mini-topbar"></div>
+            <div style="font-size:3.5px;font-weight:700;margin-bottom:2px;">Analytics Dashboard</div>
+            <div style="display:flex;gap:2px;margin-bottom:2px;">
+              <div style="flex:1;background:var(--green-light);border-radius:1px;padding:1.5px 2px;text-align:center;"><div style="font-size:4px;font-weight:700;color:var(--green);">34%</div><div style="font-size:2.5px;color:#718096;">Purchase CVR</div></div>
+              <div style="flex:1;background:#fffbeb;border-radius:1px;padding:1.5px 2px;text-align:center;"><div style="font-size:4px;font-weight:700;color:#d69e2e;">92m</div><div style="font-size:2.5px;color:#718096;">Avg Activation</div></div>
+            </div>
+            <div style="height:16px;background:#e2e8f0;border-radius:1px;display:flex;align-items:flex-end;padding:0 1px;gap:.5px;">
+              <div style="flex:1;background:var(--green);height:60%;border-radius:.5px .5px 0 0;"></div>
+              <div style="flex:1;background:var(--green);height:80%;border-radius:.5px .5px 0 0;"></div>
+              <div style="flex:1;background:var(--green);height:70%;border-radius:.5px .5px 0 0;"></div>
+              <div style="flex:1;background:var(--green);height:90%;border-radius:.5px .5px 0 0;"></div>
+              <div style="flex:1;background:var(--green);height:75%;border-radius:.5px .5px 0 0;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="screen-info"><div class="screen-num">Screen 9</div><div class="screen-name">Analytics Dashboard</div></div>
+      </div>
+
+      <!-- SE1: Cancelled error -->
+      <div class="screen-thumb">
+        <div class="screen-preview" style="background:#fff5f5;">
+          <div class="mini-screen">
+            <div style="text-align:center;font-size:8px;margin:4px 0 2px;">❌</div>
+            <div style="font-size:3.5px;font-weight:700;color:var(--red);text-align:center;margin-bottom:2px;">Setup Cancelled</div>
+            <div style="font-size:3px;color:#718096;text-align:center;">Your number is still available.</div>
+            <div style="display:flex;gap:2px;margin-top:3px;">
+              <div class="mini-btn sm" style="flex:1;"></div>
+              <div class="mini-btn sm" style="flex:1;background:#e2e8f0;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="screen-info"><div class="screen-num">Error 1</div><div class="screen-name">Signup Cancelled Recovery</div></div>
+      </div>
+
+      <!-- SE2: Business restricted -->
+      <div class="screen-thumb">
+        <div class="screen-preview" style="background:#fff5f5;">
+          <div class="mini-screen">
+            <div style="text-align:center;font-size:8px;margin:4px 0 2px;">🚫</div>
+            <div style="font-size:3.5px;font-weight:700;color:var(--red);text-align:center;margin-bottom:2px;">Account Restricted</div>
+            <div style="font-size:3px;color:#718096;text-align:center;">Your Meta Business account has a restriction.</div>
+            <div class="mini-btn sm" style="margin:3px auto 0;width:60%;"></div>
+          </div>
+        </div>
+        <div class="screen-info"><div class="screen-num">Error 2</div><div class="screen-name">Business Restricted Error</div></div>
+      </div>
+
+    </div>
+    <div style="margin-top:14px; display:flex; align-items:center; gap:16px;">
+      <button class="view-proto" onclick="openProto()">↗ Open Interactive Prototype</button>
+      <span style="font-size:12px; color:rgba(255,255,255,.4);">12 screens · Single HTML file · No build tools required</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SLIDE 10 — KEY METRICS
+  ═══════════════════════════════════════════════ -->
+  <div class="slide" id="s10">
+    <div class="slide-header">
+      <div class="slide-tag">Key Metrics</div>
+      <h2 class="slide-title">North Star → Input Metrics → <span>Guardrails</span></h2>
+    </div>
+
+    <!-- North Star strip -->
+    <div style="margin-top:14px; padding:11px 18px; background:var(--green-light); border:1.5px solid var(--green); border-radius:12px; display:flex; align-items:center; gap:14px; flex-shrink:0;">
+      <div style="font-size:22px; line-height:1;">★</div>
+      <div style="flex:1;">
+        <div style="font-size:10px; font-weight:700; color:var(--green-dark); text-transform:uppercase; letter-spacing:.7px; margin-bottom:2px;">North Star Metric</div>
+        <div style="font-size:13.5px; font-weight:700; color:var(--navy);">Paid Conversion Uplift from Wati Number Buyers</div>
+        <div style="font-size:11px; color:var(--slate); margin-top:2px; line-height:1.45;">% of customers who purchase a Wati number and convert to a paid subscription within 30 days. Tests the core business thesis: does removing the number barrier unlock the unconnected email cohort? Compare vs. baseline (40% for existing number connectors; ~unknown for unconnected email-only).</div>
+      </div>
+      <div style="text-align:right; flex-shrink:0;">
+        <div style="font-size:10px; color:var(--muted); margin-bottom:3px;">Hypothesis</div>
+        <div style="font-size:22px; font-weight:800; color:var(--green);">40%+</div>
+        <div style="font-size:10px; color:var(--muted);">paid conversion</div>
+      </div>
+    </div>
+
+    <div class="metrics-grid" style="margin-top:14px; flex:1; min-height:0;">
+
+      <!-- Panel 1: Customer Funnel -->
+      <div class="metric-panel">
+        <h4><span class="dot" style="background:var(--green);"></span>Customer Funnel<span style="font-size:10px; font-weight:400; color:var(--muted); margin-left:6px;">leading inputs → north star</span></h4>
+        <div class="panel-desc">Step-by-step conversion: view → select → checkout → active</div>
+        <div class="metric-row">
+          <span class="mname">Number View → Selection Rate <span style="display:inline-block;padding:1px 5px;border-radius:4px;background:#dbeafe;color:#1d4ed8;font-size:9px;font-weight:700;vertical-align:middle;">LEADING</span></span>
+          <span class="mdef">number_selected ÷ number_browsing_viewed</span>
+        </div>
+        <div class="metric-row">
+          <span class="mname">Selection → Checkout Rate <span style="display:inline-block;padding:1px 5px;border-radius:4px;background:#dbeafe;color:#1d4ed8;font-size:9px;font-weight:700;vertical-align:middle;">LEADING</span></span>
+          <span class="mdef">purchase_initiated ÷ number_selected — price &amp; tier disclosure friction</span>
+        </div>
+        <div class="metric-row">
+          <span class="mname">Checkout Completion Rate <span style="display:inline-block;padding:1px 5px;border-radius:4px;background:#dbeafe;color:#1d4ed8;font-size:9px;font-weight:700;vertical-align:middle;">LEADING</span></span>
+          <span class="mdef">embedded_signup_completed ÷ purchase_initiated</span>
+        </div>
+        <div class="metric-row">
+          <span class="mname">Purchase-to-Active Rate <span style="display:inline-block;padding:1px 5px;border-radius:4px;background:#dbeafe;color:#1d4ed8;font-size:9px;font-weight:700;vertical-align:middle;">LEADING</span></span>
+          <span class="mdef">ACTIVE numbers ÷ "Buy &amp; Connect" clicks (end-to-end)</span>
+        </div>
+        <div class="metric-row">
+          <span class="mname">Time to Activation <span style="display:inline-block;padding:1px 5px;border-radius:4px;background:#dbeafe;color:#1d4ed8;font-size:9px;font-weight:700;vertical-align:middle;">LEADING</span></span>
+          <span class="mdef">Median (CONNECTED timestamp − assignment_completed)</span>
+        </div>
+        <div class="metric-row">
+          <span class="mname">Connected Number Rate <span style="display:inline-block;padding:1px 5px;border-radius:4px;background:#fce7f3;color:#9d174d;font-size:9px;font-weight:700;vertical-align:middle;">LAGGING</span></span>
+          <span class="mdef">Email signups with connected number ÷ total email signups, by path</span>
+        </div>
+      </div>
+
+      <!-- Panel 2: Business Impact -->
+      <div class="metric-panel">
+        <h4><span class="dot" style="background:var(--blue);"></span>Business Impact<span style="font-size:10px; font-weight:400; color:var(--muted); margin-left:6px;">lagging outcomes</span></h4>
+        <div class="panel-desc">Revenue, conversion, and retention — commercial proof points</div>
+        <div class="metric-row">
+          <span class="mname">Paid Conversion Uplift <span style="display:inline-block;padding:1px 5px;border-radius:4px;background:#fce7f3;color:#9d174d;font-size:9px;font-weight:700;vertical-align:middle;">LAGGING</span></span>
+          <span class="mdef">paid_converted ÷ number_buyers vs. unconnected email baseline</span>
+        </div>
+        <div class="metric-row">
+          <span class="mname">Numbers Sold <span style="display:inline-block;padding:1px 5px;border-radius:4px;background:#fce7f3;color:#9d174d;font-size:9px;font-weight:700;vertical-align:middle;">LAGGING</span></span>
+          <span class="mdef">Monthly COUNT(activation_completed)</span>
+        </div>
+        <div class="metric-row">
+          <span class="mname">First Message Sent Rate <span style="display:inline-block;padding:1px 5px;border-radius:4px;background:#fce7f3;color:#9d174d;font-size:9px;font-weight:700;vertical-align:middle;">LAGGING</span></span>
+          <span class="mdef">% of activated numbers with ≥1 message sent within 7 days — validates activation thesis</span>
+        </div>
+        <div class="metric-row">
+          <span class="mname">Revenue per Number <span style="display:inline-block;padding:1px 5px;border-radius:4px;background:#fce7f3;color:#9d174d;font-size:9px;font-weight:700;vertical-align:middle;">LAGGING</span></span>
+          <span class="mdef">MRR ÷ active numbers (unit economics check)</span>
+        </div>
+        <div class="metric-row">
+          <span class="mname">Number Rental MRR <span style="display:inline-block;padding:1px 5px;border-radius:4px;background:#fce7f3;color:#9d174d;font-size:9px;font-weight:700;vertical-align:middle;">LAGGING</span></span>
+          <span class="mdef">Active numbers × avg price/month</span>
+        </div>
+        <div class="metric-row">
+          <span class="mname">Number Churn Rate <span style="display:inline-block;padding:1px 5px;border-radius:4px;background:#fce7f3;color:#9d174d;font-size:9px;font-weight:700;vertical-align:middle;">LAGGING</span></span>
+          <span class="mdef">DEREGISTERED ÷ ACTIVE numbers, 30-day cohort</span>
+        </div>
+      </div>
+
+      <!-- Panel 3: Inventory Health -->
+      <div class="metric-panel">
+        <h4><span class="dot" style="background:var(--purple);"></span>Inventory Health<span style="font-size:10px; font-weight:400; color:var(--muted); margin-left:6px;">ops dashboard</span></h4>
+        <div class="panel-desc">Supply quality and availability — leading signals before customer impact</div>
+        <div class="metric-row">
+          <span class="mname">Available Numbers by Country <span style="display:inline-block;padding:1px 5px;border-radius:4px;background:#dbeafe;color:#1d4ed8;font-size:9px;font-weight:700;vertical-align:middle;">LEADING</span></span>
+          <span class="mdef">COUNT(state=AVAILABLE) per country</span>
+        </div>
+        <div class="metric-row">
+          <span class="mname">Verification Success Rate <span style="display:inline-block;padding:1px 5px;border-radius:4px;background:#dbeafe;color:#1d4ed8;font-size:9px;font-weight:700;vertical-align:middle;">LEADING</span></span>
+          <span class="mdef">verify_code successes ÷ verify_code attempts — efficiency of pool replenishment</span>
+        </div>
+        <div class="metric-row">
+          <span class="mname">Verification Expiry Coverage <span style="display:inline-block;padding:1px 5px;border-radius:4px;background:#dbeafe;color:#1d4ed8;font-size:9px;font-weight:700;vertical-align:middle;">LEADING</span></span>
+          <span class="mdef">% of AVAILABLE numbers with &gt;30 days to expiry</span>
+        </div>
+        <div class="metric-row">
+          <span class="mname">Inventory Aging Distribution <span style="display:inline-block;padding:1px 5px;border-radius:4px;background:#dbeafe;color:#1d4ed8;font-size:9px;font-weight:700;vertical-align:middle;">LEADING</span></span>
+          <span class="mdef">% in buckets: &gt;90d / 60–90d / 30–60d / &lt;30d to expiry</span>
+        </div>
+        <div class="metric-row">
+          <span class="mname">Inventory Sell-Through Rate <span style="display:inline-block;padding:1px 5px;border-radius:4px;background:#fce7f3;color:#9d174d;font-size:9px;font-weight:700;vertical-align:middle;">LAGGING</span></span>
+          <span class="mdef">Numbers sold ÷ numbers available, weekly</span>
+        </div>
+        <div class="metric-row">
+          <span class="mname">Expiry Alert Response Time <span style="display:inline-block;padding:1px 5px;border-radius:4px;background:#fce7f3;color:#9d174d;font-size:9px;font-weight:700;vertical-align:middle;">LAGGING</span></span>
+          <span class="mdef">Time from F-15 alert to re-verification attempt</span>
+        </div>
+      </div>
+
+      <!-- Panel 4: Guardrails -->
+      <div class="metric-panel">
+        <h4><span class="dot" style="background:var(--red);"></span>Guardrails — System Health<span style="font-size:10px; font-weight:400; color:var(--muted); margin-left:6px;">alert thresholds</span></h4>
+        <div class="panel-desc">Failure rates — breach triggers immediate investigation, not weekly review</div>
+        <div class="metric-row">
+          <span class="mname">Embedded Signup Failure Rate</span>
+          <span class="mdef">embedded_signup_failed ÷ purchase_initiated</span>
+        </div>
+        <div class="metric-row">
+          <span class="mname">Token Exchange Failure Rate</span>
+          <span class="mdef">token_exchange_failed ÷ embedded_signup_completed</span>
+        </div>
+        <div class="metric-row">
+          <span class="mname">Conflict Rate (409s)</span>
+          <span class="mdef">F-07 events ÷ number_assignment_completed</span>
+        </div>
+        <div class="metric-row">
+          <span class="mname">Activation Timeout Rate</span>
+          <span class="mdef">activation_timeout ÷ activation_pending events</span>
+        </div>
+        <div class="metric-row">
+          <span class="mname">Meta API Failure Rate</span>
+          <span class="mdef">Meta API errors ÷ total Meta API calls, by endpoint</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SLIDE 11 — NEXT STEPS
+  ═══════════════════════════════════════════════ -->
+  <div class="slide" id="s11">
+    <div class="slide-header">
+      <div class="slide-tag">Next Steps</div>
+      <h2 class="slide-title" style="color:#fff;">Decisions needed and <span style="color:var(--green);">recommended launch sequence</span></h2>
+    </div>
+    <div class="next-grid">
+
+      <div class="next-panel">
+        <h4>Recommended Launch Sequence</h4>
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-text"><strong>Resolve open questions (2 weeks)</strong><span>Telephony provider, pricing model, launch countries, plan eligibility (OQ-1 through OQ-6)</span></div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-text"><strong>Engineering review of requirements doc</strong><span>Validate API flow, Redis session locking, token exchange &amp; v2/v3 event handling with platform team</span></div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-text"><strong>Inventory seed (Ops)</strong><span>Procure first batch of numbers via telephony provider, run through admin verification flow. Target: 50+ AVAILABLE per launch country</span></div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-text"><strong>Build &amp; QA (4–6 weeks)</strong><span>Implement P0 failure scenarios first. Run full instrumentation QA against tracking plan before launch.</span></div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">5</div>
+          <div class="step-text"><strong>Limited launch → A/B tests → scale</strong><span>Launch to 10% of new signups; run 3 planned A/B tests (country pre-select, activation screen, tier disclosure); scale on signal</span></div>
+        </div>
+      </div>
+
+      <div class="next-panel">
+        <h4>Open Questions — Decisions Required</h4>
+        <div class="oq-item">
+          <strong>Which telephony provider supplies the number pool?</strong>
+          <span>Blocks inventory population — must be resolved before any build starts</span>
+          <div><span class="owner">Owner: Wati Ops</span></div>
+        </div>
+        <div class="oq-item">
+          <strong>Pricing model: one-time + monthly, or monthly only?</strong>
+          <span>Impacts purchase UI and billing integration design</span>
+          <div><span class="owner">Owner: Product + Finance</span></div>
+        </div>
+        <div class="oq-item">
+          <strong>Launch countries at v1?</strong>
+          <span>Defines inventory procurement and compliance requirements (India may require docs)</span>
+          <div><span class="owner">Owner: Product + Legal</span></div>
+        </div>
+        <div class="oq-item">
+          <strong>Which Wati plan tiers get access?</strong>
+          <span>Required for pre-flight check logic and upsell messaging</span>
+          <div><span class="owner">Owner: Product</span></div>
+        </div>
+        <div class="oq-item">
+          <strong>Is the pre-verified numbers API supported in Embedded Signup v4?</strong>
+          <span>v2 deprecates Oct 15, 2026. Current spec uses v2's <code style="font-size:10px; background:rgba(255,255,255,.15); padding:1px 4px; border-radius:2px;">extras.setup.preVerifiedPhone.ids</code> and FINISH event. Confirm v4 supports the same parameter and event — if not, the full assignment flow needs redesign before any build starts.</span>
+          <div><span class="owner" style="background:rgba(239,68,68,.25); color:#fca5a5;">BLOCKER — Owner: Platform Team</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════
+       SLIDE 12 — QUICK REFERENCE
+  ═══════════════════════════════════════════════ -->
+  <div class="slide" id="s_ref" style="background:var(--white); flex-direction:column; padding:40px 60px 72px; overflow-y:auto;">
+    <div class="slide-header">
+      <div class="slide-tag">Quick Reference</div>
+      <h2 class="slide-title">Failure scenarios + <span>metrics at a glance</span></h2>
+    </div>
+
+    <!-- Section 1: Failure Scenarios -->
+    <div style="margin-top:16px; flex-shrink:0;">
+      <div style="font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.8px; margin-bottom:8px;">Failure Scenarios</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--border); border-radius:10px; overflow:hidden;">
+        <div style="background:var(--bg); padding:7px 14px; font-size:11px; font-weight:700; color:var(--navy); border-bottom:1px solid var(--border);">Customer-facing · 13</div>
+        <div style="background:var(--bg); padding:7px 14px; font-size:11px; font-weight:700; color:var(--navy); border-bottom:1px solid var(--border); border-left:1px solid var(--border);">Inventory / Admin · 6</div>
+        <div style="padding:10px 14px; border-right:1px solid var(--border); display:flex; flex-direction:column; gap:4px;">
+          <div style="display:flex;align-items:center;gap:6px;font-size:10.5px;"><span style="font-weight:700;color:var(--text);min-width:28px;">F-11</span><span class="priority p0">P0</span><span style="color:var(--slate);">Popup blocked by browser</span></div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:10.5px;"><span style="font-weight:700;color:var(--text);min-width:28px;">F-01</span><span class="priority p0">P0</span><span style="color:var(--slate);">User cancels embedded signup</span></div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:10.5px;"><span style="font-weight:700;color:var(--text);min-width:28px;">F-02</span><span class="priority p0">P0</span><span style="color:var(--slate);">Missing Meta permissions</span></div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:10.5px;"><span style="font-weight:700;color:var(--text);min-width:28px;">F-06</span><span class="priority p0">P0</span><span style="color:var(--slate);">Token exchange failure</span></div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:10.5px;"><span style="font-weight:700;color:var(--text);min-width:28px;">F-18</span><span class="priority p0">P0</span><span style="color:var(--slate);">Duplicate number race</span></div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:10.5px;"><span style="font-weight:700;color:var(--text);min-width:28px;">F-16</span><span class="priority p0">P0</span><span style="color:var(--slate);">Silent number ID mismatch</span></div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:10.5px;"><span style="font-weight:700;color:var(--text);min-width:28px;">F-04</span><span class="priority p1">P1</span><span style="color:var(--slate);">Business verification incomplete</span></div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:10.5px;"><span style="font-weight:700;color:var(--text);min-width:28px;">F-03</span><span class="priority p1">P1</span><span style="color:var(--slate);">Account restricted/banned</span></div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:10.5px;"><span style="font-weight:700;color:var(--text);min-width:28px;">F-07</span><span class="priority p1">P1</span><span style="color:var(--slate);">Number already registered (409)</span></div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:10.5px;"><span style="font-weight:700;color:var(--text);min-width:28px;">F-08</span><span class="priority p1">P1</span><span style="color:var(--slate);">Expired preverified ID</span></div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:10.5px;"><span style="font-weight:700;color:var(--text);min-width:28px;">F-05</span><span class="priority p1">P1</span><span style="color:var(--slate);">Unknown Meta error</span></div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:10.5px;"><span style="font-weight:700;color:var(--text);min-width:28px;">F-10</span><span class="priority p1">P1</span><span style="color:var(--slate);">Network timeout mid-flow</span></div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:10.5px;"><span style="font-weight:700;color:var(--text);min-width:28px;">F-09</span><span class="priority p2">P2</span><span style="color:var(--slate);">Activation stuck &gt;3 hours</span></div>
+        </div>
+        <div style="padding:10px 14px; display:flex; flex-direction:column; gap:4px;">
+          <div style="display:flex;align-items:center;gap:6px;font-size:10.5px;"><span style="font-weight:700;color:var(--text);min-width:28px;">F-19</span><span class="priority p0">P0</span><span style="color:var(--slate);">v2→v4 migration deadline</span></div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:10.5px;"><span style="font-weight:700;color:var(--text);min-width:28px;">F-15</span><span class="priority p1">P1</span><span style="color:var(--slate);">Verification expiry approaching</span></div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:10.5px;"><span style="font-weight:700;color:var(--text);min-width:28px;">F-17</span><span class="priority p1">P1</span><span style="color:var(--slate);">WABA registration uncompleted</span></div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:10.5px;"><span style="font-weight:700;color:var(--text);min-width:28px;">F-12</span><span class="priority p2">P2</span><span style="color:var(--slate);">OTP rate limit hit</span></div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:10.5px;"><span style="font-weight:700;color:var(--text);min-width:28px;">F-13</span><span class="priority p2">P2</span><span style="color:var(--slate);">OTP incorrect or expired</span></div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:10.5px;"><span style="font-weight:700;color:var(--text);min-width:28px;">F-14</span><span class="priority p2">P2</span><span style="color:var(--slate);">Inventory below threshold</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Metrics -->
+    <div style="margin-top:16px; flex-shrink:0;">
+      <div style="font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.8px; margin-bottom:8px;">Metrics by Area</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:10px;">
+
+        <div style="border:1px solid var(--border); border-radius:8px; overflow:hidden;">
+          <div style="background:#f0fdf9; padding:6px 12px; font-size:10px; font-weight:700; color:var(--green-dark); border-bottom:1px solid var(--border); display:flex; align-items:center; gap:5px;"><span style="width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;flex-shrink:0;"></span>Customer Funnel</div>
+          <div style="padding:8px 12px; display:flex; flex-direction:column; gap:5px;">
+            <div style="font-size:10.5px; color:var(--text);">View → Selection Rate</div>
+            <div style="font-size:10.5px; color:var(--text);">Selection → Checkout Rate</div>
+            <div style="font-size:10.5px; color:var(--text);">Checkout Completion Rate</div>
+            <div style="font-size:10.5px; color:var(--text);">Purchase-to-Active Rate</div>
+            <div style="font-size:10.5px; color:var(--text);">Time to Activation</div>
+            <div style="font-size:10.5px; color:var(--text);">Connected Number Rate</div>
+          </div>
+        </div>
+
+        <div style="border:1px solid var(--border); border-radius:8px; overflow:hidden;">
+          <div style="background:#eff6ff; padding:6px 12px; font-size:10px; font-weight:700; color:#1e40af; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:5px;"><span style="width:7px;height:7px;border-radius:50%;background:var(--blue);display:inline-block;flex-shrink:0;"></span>Business Impact</div>
+          <div style="padding:8px 12px; display:flex; flex-direction:column; gap:5px;">
+            <div style="font-size:10.5px; color:var(--text);">Paid Conversion Uplift</div>
+            <div style="font-size:10.5px; color:var(--text);">Numbers Sold</div>
+            <div style="font-size:10.5px; color:var(--text);">First Message Sent Rate</div>
+            <div style="font-size:10.5px; color:var(--text);">Revenue per Number</div>
+            <div style="font-size:10.5px; color:var(--text);">Number Rental MRR</div>
+            <div style="font-size:10.5px; color:var(--text);">Number Churn Rate</div>
+          </div>
+        </div>
+
+        <div style="border:1px solid var(--border); border-radius:8px; overflow:hidden;">
+          <div style="background:#faf5ff; padding:6px 12px; font-size:10px; font-weight:700; color:#6b21a8; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:5px;"><span style="width:7px;height:7px;border-radius:50%;background:var(--purple);display:inline-block;flex-shrink:0;"></span>Inventory Health</div>
+          <div style="padding:8px 12px; display:flex; flex-direction:column; gap:5px;">
+            <div style="font-size:10.5px; color:var(--text);">Available Numbers by Country</div>
+            <div style="font-size:10.5px; color:var(--text);">Verification Success Rate</div>
+            <div style="font-size:10.5px; color:var(--text);">Verification Expiry Coverage</div>
+            <div style="font-size:10.5px; color:var(--text);">Inventory Aging Distribution</div>
+            <div style="font-size:10.5px; color:var(--text);">Inventory Sell-Through Rate</div>
+            <div style="font-size:10.5px; color:var(--text);">Expiry Alert Response Time</div>
+          </div>
+        </div>
+
+        <div style="border:1px solid var(--border); border-radius:8px; overflow:hidden;">
+          <div style="background:#fff5f5; padding:6px 12px; font-size:10px; font-weight:700; color:#9b1c1c; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:5px;"><span style="width:7px;height:7px;border-radius:50%;background:var(--red);display:inline-block;flex-shrink:0;"></span>Guardrails</div>
+          <div style="padding:8px 12px; display:flex; flex-direction:column; gap:5px;">
+            <div style="font-size:10.5px; color:var(--text);">Signup Failure Rate</div>
+            <div style="font-size:10.5px; color:var(--text);">Token Exchange Failure Rate</div>
+            <div style="font-size:10.5px; color:var(--text);">Conflict Rate (409s)</div>
+            <div style="font-size:10.5px; color:var(--text);">Activation Timeout Rate</div>
+            <div style="font-size:10.5px; color:var(--text);">Meta API Failure Rate</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<!-- ── NAVIGATION ── -->
+<div id="nav">
+  <button class="nav-btn" onclick="prevSlide()">‹</button>
+  <div class="nav-dots" id="dots"></div>
+  <span id="slide-counter">1 / 11</span>
+  <button class="nav-btn" onclick="nextSlide()">›</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const dotsContainer = document.getElementById('dots');
+  const counter = document.getElementById('slide-counter');
+  let current = 0;
+
+  // Build dots
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotsContainer.appendChild(d);
+  });
+
+  function goTo(n) {
+    slides[current].classList.remove('active');
+    dotsContainer.children[current].classList.remove('active');
+    current = (n + slides.length) % slides.length;
+    slides[current].classList.add('active');
+    dotsContainer.children[current].classList.add('active');
+    counter.textContent = (current + 1) + ' / ' + slides.length;
+  }
+
+  function nextSlide() { goTo(current + 1); }
+  function prevSlide() { goTo(current - 1); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextSlide();
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prevSlide();
+  });
+
+  function openProto() {
+    window.open('https://milindroy699.github.io/wati-number-prototype/', '_blank');
+  }
+</script>
+</body>
+</html>
